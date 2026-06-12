@@ -66,8 +66,8 @@
   /* topbar + tabs */
   #game{display:none}
   .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:-6px -4px 14px;background:linear-gradient(var(--ink),rgba(16,20,27,.88));backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-  .tb-l{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9a9182;line-height:1.5}.tb-l b{color:var(--paper)}
-  .tb-r{text-align:right}.timer{font-family:"Courier Prime",monospace;font-weight:700;font-size:20px;color:var(--brass)}
+  .tb-l{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9a9182;line-height:1.5;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tb-l b{color:var(--paper)}
+  .tb-r{display:flex;align-items:center;gap:12px;justify-content:flex-end;flex:none}.tb-time{text-align:right}.timer{font-family:"Courier Prime",monospace;font-weight:700;font-size:20px;color:var(--brass)}
   .pen{font-family:"Courier Prime",monospace;font-size:11px;color:var(--red);min-height:14px}
   .tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--ink2);padding:5px;border-radius:10px;border:1px solid var(--line)}
   .tab{flex:1;text-align:center;cursor:pointer;font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:13px 4px;min-height:52px;border-radius:7px;color:#9a9182;border:none;background:transparent;transition:.15s}
@@ -107,7 +107,7 @@
   .room-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0}
   .back{background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:8px;min-width:48px;min-height:48px;font-size:20px;cursor:pointer}
   .room-top .blot{width:48px;height:48px;flex:none}
-  .room-id{flex:1;min-width:0}.room-id .nm{font-family:"Fraunces",serif;font-weight:600;font-size:18px;line-height:1.05}
+  .room-id{flex:1;min-width:0}.room-id .nm{font-family:"Fraunces",serif;font-weight:600;font-size:18px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .room-id .role{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
   .patience{text-align:right;font-family:"Courier Prime",monospace}
   .patience .lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8b8270;display:block;margin-bottom:4px}
@@ -131,12 +131,11 @@
   /* in-room casebook pill: facts on hand without leaving the interview */
   .cbpill{position:absolute;right:14px;bottom:14px;z-index:51;font-family:"Courier Prime",monospace;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--brass);color:#1d1813;border:none;border-radius:24px;min-height:48px;padding:13px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5)}
   .cbpill:active{transform:translateY(1px)}
-  /* ambient-music toggle: small, persistent, out of the way */
-  .sound-toggle{position:fixed;left:14px;bottom:14px;z-index:52;width:46px;height:46px;border-radius:50%;background:rgba(23,29,39,.92);border:1px solid rgba(201,162,75,.45);color:var(--brass);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:.15s}
+  /* ambient-music toggle: sits in the top bar (right of the timer) and the interrogation room header */
+  .sound-toggle{width:40px;height:40px;flex:none;padding:0;border-radius:50%;background:rgba(23,29,39,.92);border:1px solid rgba(201,162,75,.45);color:var(--brass);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
   .sound-toggle:hover{border-color:var(--brass);background:#1f2630}
-  .sound-toggle svg{width:20px;height:20px}
+  .sound-toggle svg{width:18px;height:18px}
   .sound-toggle.off{color:#6f6757;border-color:rgba(236,226,205,.18)}
-  #cine.show ~ .sound-toggle{z-index:95} /* reachable during the cold open, when the music first starts */
   .spent-note{background:rgba(201,162,75,.1);border:1px solid rgba(201,162,75,.3);border-radius:10px;padding:13px 15px;color:#d8cfbd;font-size:13.5px;line-height:1.55;margin-bottom:2px}
   .spent-note b{color:#fff;font-family:"Fraunces",serif;font-weight:600}
   .firstread{font-style:italic;color:#b7ad99;font-size:14.5px;line-height:1.6;border-left:2px solid var(--brass);padding:2px 0 2px 14px;margin-bottom:18px}
@@ -272,7 +271,7 @@
   <section id="game">
     <div class="topbar">
       <div class="tb-l">Consultant: <b id="who">—</b><div id="qcount" style="margin-top:3px">0 questions asked</div></div>
-      <div class="tb-r"><div class="timer" id="timer">00:00</div><div class="pen" id="penNote"></div></div>
+      <div class="tb-r"><div class="tb-time"><div class="timer" id="timer">00:00</div><div class="pen" id="penNote"></div></div><button class="sound-toggle" id="soundToggle" aria-label="Toggle music" title="Music"></button></div>
     </div>
     <div class="tabs">
       <button class="tab active" data-tab="scene">The Scene<span class="n" id="sceneN">examine freely</span></button>
@@ -317,6 +316,7 @@
     <span id="roomBlot"></span>
     <div class="room-id"><div class="nm" id="roomName"></div><div class="role" id="roomRole"></div></div>
     <div class="patience"><span class="lbl">Patience</span><div class="pdots" id="pdots"></div></div>
+    <button class="sound-toggle" id="soundToggleRoom" aria-label="Toggle music" title="Music"></button>
   </div>
   <div class="room-body">
     <div class="coach" id="coach" style="display:none">
@@ -330,8 +330,6 @@
   </div>
   <button class="cbpill" id="cbPill" onclick="openCasebook()">Casebook</button>
 </div>
-
-<button class="sound-toggle" id="soundToggle" aria-label="Toggle music" title="Music"></button>
 
 <!-- chooser -->
 <div class="ov" id="ov"><div class="sheet"><h3 id="ovTitle"></h3><div id="ovChoices"></div><button class="close" onclick="closeOv()">cancel</button></div></div>
@@ -519,7 +517,7 @@ $("beginBtn").addEventListener("click",beginGame);
 $("againBtn").addEventListener("click",()=>location.reload());
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
 
-function openFile(){playerName=nameInput.value.trim();if(!playerName)return;startAudio();$("intro").style.display="none";playCine();}
+function openFile(){playerName=nameInput.value.trim();if(!playerName)return;$("intro").style.display="none";playCine();}
 let cineTimers=[];
 function playCine(){const c=$("cine");c.classList.add("show");
   if(window.matchMedia("(prefers-reduced-motion:reduce)").matches){setTimeout(showBrief,400);return;}
@@ -542,7 +540,7 @@ function beginGame(){
   convo=SUSPECTS.map((s,i)=>({patience:5,stormed:false,asked:{},transcript:[],learned:{},hearsay:{},
     rapportOpts:shuf([i].concat(shuf([0,1,2,3,4,5].filter(x=>x!==i)).slice(0,2)))}));
   $("who").textContent=playerName;$("brief").classList.remove("show");$("brief").style.display="none";$("game").style.display="block";
-  buildScene();renderPartners();buildVerdict();renderCasebook();updateHud();
+  buildScene();renderPartners();buildVerdict();renderCasebook();updateHud();startAudio(); // score underscores the investigation
   tick=setInterval(()=>{$("timer").textContent=fmt(elapsed());},250);window.scrollTo(0,0);}
 function elapsed(){return Math.floor((Date.now()-t0)/1000);}
 function fmt(s){const m=Math.floor(s/60);return String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
@@ -746,6 +744,7 @@ function finish(){clearInterval(tick);const raw=elapsed(),total=raw+wrong*60+sal
   const[rk,rn]=rankOf();$("rankStamp").textContent=rk;$("rankNote").textContent=rn;
   shareText=`The Last Session — Coffee Friday case file\nSolved in ${fmt(total)} · ${totalQ} question${totalQ===1?"":"s"} · ${tries}${salvage?` · ${salvage} office${salvage>1?"s":""} tossed`:""}\nRank: ${rk.toUpperCase()} — ${rn}\n\nThe file is open. Beat my time.`;
   $("resMulto").innerHTML=`It was <b>${k.name}</b> — ${k.motiveFull}, using ${INSTRUMENTS[k.method][instrument]}.`+` ${SUSPECTS[liar].name.replace("Dr. ","")} lied about that night, but it was guilt of a smaller thing, not murder.`+`<br><br><i>${k.close}</i>`;
+  afade(0.0001,2.5); // case solved — let the score resolve to quiet (no control on the result screen)
   submitScore(total);window.scrollTo(0,0);}
 
 /* ---- leaderboard (host-sealed) ----
@@ -811,7 +810,7 @@ function startAudio(){if(amuted)return;ensureAudio();afade(A_VOL,2.5);}
 function toggleSound(){amuted=!amuted;localStorage.setItem("ls:sound",amuted?"off":"on");
   if(!amuted){ensureAudio();if(actx&&actx.state==="suspended"&&actx.resume)actx.resume();}
   afade(amuted?0.0001:A_VOL,amuted?0.5:1.5);updateSoundBtn();}
-function updateSoundBtn(){const b=$("soundToggle");if(!b)return;b.innerHTML=amuted?SND_OFF:SND_ON;b.classList.toggle("off",amuted);b.setAttribute("aria-pressed",String(!amuted));}
-$("soundToggle").addEventListener("click",toggleSound);
+function updateSoundBtn(){document.querySelectorAll(".sound-toggle").forEach(b=>{b.innerHTML=amuted?SND_OFF:SND_ON;b.classList.toggle("off",amuted);b.setAttribute("aria-pressed",String(!amuted));});}
+document.querySelectorAll(".sound-toggle").forEach(b=>b.addEventListener("click",toggleSound));
 updateSoundBtn();
 </script>
