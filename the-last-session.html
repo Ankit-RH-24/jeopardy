@@ -641,7 +641,13 @@ function ask(i,q){const c=convo[i];if(c.stormed)return;coached=true; // any acti
   c.patience-=q.cost;c.asked[q.id]=true;totalQ++;c.learned[q.learn]=true;
   if(q.id==="point"){const s=SUSPECTS[i];convo[s.pointTarget].hearsay[s.pointTrait]=s.name;} // gossip is always true
   c.transcript.push({q:q.label,a:q.ans(SUSPECTS[i],i)});
-  renderRoom(i);updateHud();renderCasebook();$("room").querySelector(".room-body").scrollTop=99999;
+  renderRoom(i);updateHud();renderCasebook();scrollToLatest();
+}
+function scrollToLatest(){ // bring the answer you just got up into view — not the question list below it
+  const body=$("room").querySelector(".room-body");const txs=body.querySelectorAll(".tx");
+  const last=txs[txs.length-1];if(!last)return;
+  const reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  last.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 
 /* ---- rapport: read them right, win a little patience back ---- */
@@ -658,7 +664,7 @@ function resolveReflect(i,pick){const s=SUSPECTS[i],c=convo[i];c.asked.reflect=t
     else a=s.ryes+" <i>(They were already with you — patience was full.)</i>";
   }else a=s.rno+" <i>(No harm done — but the moment has passed.)</i>";
   c.transcript.push({q:"You reflect: “"+SUSPECTS[pick].reflect+"”",a});
-  renderRoom(i);renderPartners();$("room").querySelector(".room-body").scrollTop=99999;
+  renderRoom(i);renderPartners();scrollToLatest();
 }
 
 /* ---- storm-out salvage: toss their office for the motive, +1:00 ---- */
