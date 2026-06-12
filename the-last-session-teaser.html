@@ -1,0 +1,130 @@
+<!-- The Last Session — TEASER cinematic (standalone, for screen recording) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0c0f15;--paper:#ece2cd;--brass:#c9a24b;--red:#b2382c}
+  *{margin:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:#06080b;color:var(--paper);font-family:"Fraunces",serif;overflow:hidden}
+  #scene{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(120% 80% at 50% -10%,rgba(201,162,75,.10),transparent 55%),
+      radial-gradient(140% 120% at 50% 120%,#05070a,var(--ink));
+  }
+  /* film grain + vignette */
+  #scene::after{content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 220px 60px rgba(0,0,0,.85);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");}
+
+  /* background inkblot motif */
+  #bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease}
+  #bg svg{width:min(70vmin,560px);height:min(70vmin,560px);filter:blur(1px)}
+  body.ink #bg{opacity:.16;animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.12) rotate(2deg)}}
+  /* brass bloom for the title */
+  #bloom{position:absolute;inset:0;background:radial-gradient(40% 40% at 50% 50%,rgba(201,162,75,.18),transparent 70%);opacity:0;transition:opacity 1.2s ease}
+  body.bloom #bloom{opacity:1}
+
+  /* beats */
+  .stage{position:relative;width:100%;height:100%}
+  .beat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;opacity:0;transform:translateY(16px);transition:opacity .9s ease,transform .9s ease}
+  .beat.in{opacity:1;transform:none}
+  .beat.out{opacity:0;transform:translateY(-12px);transition:opacity .7s ease,transform .7s ease}
+
+  .eyebrow{font-family:"Courier Prime",monospace;letter-spacing:.42em;text-transform:uppercase;color:var(--brass);font-size:clamp(13px,3.6vw,19px)}
+  .line{font-family:"Fraunces",serif;font-weight:600;color:var(--paper);font-size:clamp(30px,8vw,62px);line-height:1.05;letter-spacing:-.01em;max-width:14ch;margin-left:auto;margin-right:auto}
+  .line .accent{color:var(--red)}
+  .line .brown{color:#a06a3a}
+  .line em{font-style:italic;font-weight:400}
+  .presents .rh{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(28px,7vw,52px);color:var(--paper)}
+  .presents .pr{display:block;font-family:"Courier Prime",monospace;letter-spacing:.4em;text-transform:uppercase;font-size:clamp(11px,2.8vw,14px);color:#9a9182;margin-top:10px}
+  .title{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(46px,13vw,118px);color:var(--brass);line-height:.92;letter-spacing:-.02em}
+  .title em{font-style:italic;font-weight:400}
+  .title.in{animation:stamp .9s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes stamp{0%{opacity:0;transform:scale(1.18) translateY(8px);letter-spacing:.05em}100%{opacity:1;transform:none}}
+  .title .sub{display:block;font-family:"Courier Prime",monospace;font-weight:400;font-size:clamp(10px,2.6vw,13px);letter-spacing:.34em;text-transform:uppercase;color:var(--red);margin-top:18px}
+  .cta .cm{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(34px,9vw,72px);color:var(--paper);line-height:1}
+  .cta .cs{font-family:"Courier Prime",monospace;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(11px,2.8vw,15px);color:var(--brass);margin-top:16px;line-height:1.6}
+
+  /* start / controls */
+  #start{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,8,11,.6);backdrop-filter:blur(2px)}
+  .play{cursor:pointer;border:none;background:var(--red);color:#fff;font-family:"Courier Prime",monospace;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:14px;padding:18px 34px;border-radius:6px;box-shadow:0 8px 26px rgba(178,56,44,.4)}
+  .play:hover{background:#8d281f}
+  .hint{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6f6757;text-align:center;line-height:1.8}
+  #replay{position:fixed;bottom:18px;right:18px;z-index:10;opacity:0;transition:opacity .5s;cursor:pointer;border:1px solid rgba(201,162,75,.3);background:transparent;color:#8b8270;font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;border-radius:5px}
+  #replay.show{opacity:.5}#replay:hover{opacity:1}
+  body.playing{cursor:none}
+  @media(prefers-reduced-motion:reduce){.beat,#bg,#bloom{transition:none}.title.in{animation:none}}
+</style>
+
+<div id="scene">
+  <div id="bg"></div>
+  <div id="bloom"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<div id="start">
+  <button class="play" id="playBtn">▶ Play teaser</button>
+  <div class="hint" id="hint">press R to replay · records best fullscreen</div>
+</div>
+<button id="replay" onclick="play()">↺ replay (R)</button>
+
+<script>
+/* ============================================================
+   EDIT HERE — text beats and timings (milliseconds)
+   ============================================================ */
+const FADE_IN=900, FADE_OUT=700;
+const BEATS=[
+  {cls:"eyebrow", html:"This Friday",                              hold:1200},
+  {cls:"line",    html:"something is <span class='brown'>brewing</span>", hold:1500, motif:"steam"},
+  {cls:"line",    html:"a <span class='accent'>murder</span><br>behind a <em>locked</em> door.", hold:1500, motif:"ink"},
+  {cls:"line",    html:"six partners.<br>one <span class='accent'>killer</span>", hold:1600},
+  {cls:"line",    html:"only you can <em>read</em> them.", hold:1600},
+  {cls:"presents",html:"<span class='rh'>Rocket Health</span><span class='pr'>presents</span>", hold:1400},
+  {cls:"title",   html:"The <em>Last</em> Session<span class='sub'>Case File 1147 · Confidential</span>", hold:2600, motif:"bloom"},
+  {cls:"cta",     html:"<div class='cm'>Coffee Friday</div><div class='cs'>the case opens this Friday<br>solve it before the day is out</div>", hold:999999},
+];
+/* ============================================================ */
+
+const stage=document.getElementById("stage");
+let timers=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+
+function showBeat(b){
+  document.body.classList.toggle("ink", b.motif==="ink"||b.motif==="bloom");
+  document.body.classList.toggle("bloom", b.motif==="bloom");
+  const el=document.createElement("div");
+  el.className="beat "+b.cls; el.innerHTML=b.html;
+  stage.innerHTML=""; stage.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add("in"));
+  if(b.hold<90000) timers.push(setTimeout(()=>el.classList.add("out"), FADE_IN+b.hold));
+}
+
+function play(){
+  clearTimers();
+  document.getElementById("start").style.display="none";
+  document.getElementById("replay").classList.remove("show");
+  document.body.classList.add("playing");
+  document.body.classList.remove("ink","bloom");
+  stage.innerHTML="";
+  try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }catch(e){}
+  let t=0;
+  BEATS.forEach(b=>{
+    timers.push(setTimeout(()=>showBeat(b), t));
+    t += FADE_IN + b.hold + (b.hold<90000?FADE_OUT:0);
+  });
+  // show a subtle replay control a few seconds after the final card lands
+  timers.push(setTimeout(()=>{document.body.classList.remove("playing");document.getElementById("replay").classList.add("show");}, t-90000+4000));
+}
+
+document.getElementById("playBtn").addEventListener("click",play);
+document.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R")play();});
+
+// show approx duration in the hint
+(function(){let t=0;BEATS.forEach(b=>{if(b.hold<90000)t+=FADE_IN+b.hold+FADE_OUT;});
+  document.getElementById("hint").innerHTML="~"+Math.round(t/1000)+" seconds · press R to replay · records best fullscreen";})();
+</script>

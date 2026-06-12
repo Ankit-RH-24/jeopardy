@@ -1,0 +1,757 @@
+<!-- The Last Session — a Rocket Health detective game (v3: interrogation) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Spectral:ital,wght@0,400;0,500;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10141b;--ink2:#171d27;--ink3:#1f2630;
+    --paper:#ece2cd;--ink-text:#1d1813;--ink-soft:#5b5346;
+    --red:#b2382c;--red-deep:#8d281f;--brass:#c9a24b;--teal:#3f8a78;
+    --line:rgba(236,226,205,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(120% 90% at 50% -10%,rgba(201,162,75,.15),transparent 55%),radial-gradient(140% 120% at 50% 120%,#0a0d12,var(--ink));color:var(--paper);font-family:"Spectral",Georgia,serif;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  /* film grain over everything (incl. overlays) — the "shot on old stock" layer */
+  body::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{max-width:940px;margin:0 auto;padding:22px 18px 70px}
+  .btn{cursor:pointer;border:none;font-family:"Courier Prime",monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;border-radius:6px;padding:15px 24px;min-height:50px;transition:transform .12s,box-shadow .12s,background .15s}
+  .btn-primary{background:var(--red);color:#fff;box-shadow:0 8px 22px rgba(178,56,44,.34)}
+  .btn-primary:hover{background:var(--red-deep);transform:translateY(-1px)}
+  .btn-primary:disabled{background:#5a4742;color:#cbb;cursor:not-allowed;box-shadow:none;transform:none}
+  .btn-ghost{background:transparent;color:var(--brass);border:1px solid rgba(201,162,75,.4)}
+  .btn-ghost:hover{background:rgba(201,162,75,.1)}
+  .eyebrow{font-family:"Courier Prime",monospace;letter-spacing:.32em;text-transform:uppercase;font-size:11px;color:var(--brass)}
+  .stamp{display:inline-block;padding:7px 16px;border:2px solid var(--red);color:var(--red);font-family:"Courier Prime",monospace;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:12px;transform:rotate(-4deg);border-radius:3px}
+
+  /* intro */
+  #intro{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  #intro .eyebrow{margin-bottom:14px}
+  .pretitle{font-family:"Courier Prime",monospace;letter-spacing:.4em;text-transform:uppercase;font-size:12px;color:#9a9182;margin-bottom:8px}
+  .title{font-family:"Fraunces",serif;font-weight:900;line-height:.9;font-size:clamp(46px,12vw,104px);letter-spacing:-.02em;margin:0}
+  .title em{font-style:italic;font-weight:400;color:var(--brass)}
+  .brief{max-width:560px;font-size:17px;line-height:1.65;color:#cdc4b2;margin:16px auto 4px}
+  .brief b{color:var(--paper)}
+  .namebox{margin-top:28px;width:min(360px,90%)}
+  .namebox label{display:block;font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8b8270;margin-bottom:9px}
+  input[type=text]{width:100%;background:var(--paper);border:none;border-radius:5px;padding:15px;font-family:"Courier Prime",monospace;font-size:16px;color:var(--ink-text);box-shadow:0 10px 30px rgba(0,0,0,.45);outline:2px solid transparent;outline-offset:2px}
+  input[type=text]:focus{outline-color:var(--brass)}
+
+  /* cinematic */
+  #cine{position:fixed;inset:0;background:radial-gradient(60% 45% at 50% 32%,rgba(201,162,75,.09),transparent 65%),radial-gradient(120% 100% at 50% 50%,#0a0d13,#04060a 80%);z-index:90;display:none;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+  #cine.show{display:flex}
+  .cine-rh{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(26px,7vw,46px);color:var(--paper);opacity:0;letter-spacing:.01em}
+  .cine-presents{font-family:"Courier Prime",monospace;letter-spacing:.4em;text-transform:uppercase;font-size:13px;color:#9a9182;opacity:0;margin:6px 0 0}
+  .cine-title{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(40px,12vw,96px);color:var(--brass);opacity:0;margin:0;line-height:.95;letter-spacing:-.02em}
+  .cine-sub{font-family:"Courier Prime",monospace;letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--red);opacity:0;margin-top:14px}
+  .cine-skip{position:fixed;bottom:22px;right:22px;font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5b5346}
+  @keyframes ci{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes co{from{opacity:1}to{opacity:0}}
+  .fade-in{animation:ci .9s ease forwards}.fade-out{animation:co .7s ease forwards}.stampin{animation:ci .7s cubic-bezier(.2,.9,.3,1.3) forwards}
+
+  /* briefing */
+  #brief{display:none}#brief.show{display:block;animation:ci .6s ease}
+  .bhead{text-align:center;margin:10px 0 24px}.bhead .stamp{margin-top:14px}
+  .btitle{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(34px,8vw,60px);margin:6px 0 2px;line-height:.95}
+  .btitle em{font-style:italic;font-weight:400;color:var(--brass)}
+  .dossier{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:640px;margin:0 auto;font-size:16px;line-height:1.7;color:#cdc4b2}
+  .dossier b{color:var(--paper)}.dossier .rule{height:1px;background:var(--line);margin:15px 0}
+  .dossier h4{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin:0 0 7px}
+  .lineup{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 2px}.lineup .mini{width:46px;height:46px}
+  .lineup .mini>*{width:100%;height:100%;display:block}
+  .begin{text-align:center;margin-top:24px}
+
+  /* topbar + tabs */
+  #game{display:none}
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:-6px -4px 14px;background:linear-gradient(var(--ink),rgba(16,20,27,.88));backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .tb-l{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9a9182;line-height:1.5}.tb-l b{color:var(--paper)}
+  .tb-r{text-align:right}.timer{font-family:"Courier Prime",monospace;font-weight:700;font-size:20px;color:var(--brass)}
+  .pen{font-family:"Courier Prime",monospace;font-size:11px;color:var(--red);min-height:14px}
+  .tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--ink2);padding:5px;border-radius:10px;border:1px solid var(--line)}
+  .tab{flex:1;text-align:center;cursor:pointer;font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:13px 4px;min-height:52px;border-radius:7px;color:#9a9182;border:none;background:transparent;transition:.15s}
+  .tab .n{display:block;font-size:10px;color:#6f6757;margin-top:3px}
+  .tab.active{background:var(--paper);color:var(--ink-text)}.tab.active .n{color:var(--red-deep)}
+  .panel{display:none;animation:fade .35s ease}.panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lead{font-size:15.5px;line-height:1.6;color:#c9bfac;max-width:620px;margin:0 0 16px}
+
+  /* scene */
+  .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ev{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:15px;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .15s}
+  .ev:hover{border-color:rgba(201,162,75,.3);transform:translateY(-2px)}
+  .ev.done:hover{transform:none}
+  .ev h4{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 8px}
+  .ev p{margin:0;font-size:13.5px;line-height:1.5;color:#d8cfbd;flex:1}
+  .ev p.locked{color:#6f6757;font-style:italic}
+  .ev .tap{margin-top:11px;font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+  .ev.done{border-color:rgba(201,162,75,.3);cursor:default}.ev.done .tap{color:#5b5346}
+  .ev-thumb{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;margin:0 0 11px;border:1px solid var(--line);filter:sepia(.22) contrast(1.03)}
+
+  /* partners list */
+  .files{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pcard{background:var(--paper);color:#fff;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);position:relative;cursor:pointer;text-align:left;transition:transform .12s;overflow:hidden;aspect-ratio:1/1}
+  .pcard:hover{transform:translateY(-3px)}
+  .pcard .blot{display:block;width:100%;height:100%;margin:0;border-radius:0}
+  img.blot{object-fit:cover;filter:grayscale(.12) contrast(1.04)}
+  .pcard .pcap{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(to top,rgba(15,12,9,.92) 12%,rgba(15,12,9,.55) 55%,transparent)}
+  .pcard .nm{font-family:"Fraunces",serif;font-weight:600;font-size:17px;line-height:1.05;color:#fff}
+  .pcard .role{font-family:"Courier Prime",monospace;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--brass);margin:2px 0 4px}
+  .pcard .state{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+  .pcard .state.done{color:var(--teal)}.pcard .state.gone{color:var(--red)}
+
+  /* interrogation room */
+  #room{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 0%,#1c222c,#0c0f15);display:none;flex-direction:column}
+  #room.show{display:flex;animation:ci .3s ease}
+  .room-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0}
+  .back{background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:8px;min-width:48px;min-height:48px;font-size:20px;cursor:pointer}
+  .room-top .blot{width:48px;height:48px;flex:none}
+  .room-id{flex:1;min-width:0}.room-id .nm{font-family:"Fraunces",serif;font-weight:600;font-size:18px;line-height:1.05}
+  .room-id .role{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+  .patience{text-align:right;font-family:"Courier Prime",monospace}
+  .patience .lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8b8270;display:block;margin-bottom:4px}
+  .pdots{display:flex;gap:5px;justify-content:flex-end}
+  .pdot{width:11px;height:11px;border-radius:50%;background:var(--teal);box-shadow:0 0 7px rgba(63,138,120,.5)}
+  .pdot.gone{background:#3a3a3a;box-shadow:none}
+  .pdot.warn{background:var(--brass)}
+  .room-body{flex:1;overflow-y:auto;padding:18px 16px 92px;max-width:680px;margin:0 auto;width:100%}
+  .coach{background:rgba(63,138,120,.12);border:1px solid rgba(63,138,120,.4);border-radius:10px;padding:14px 15px;margin-bottom:18px;color:#cfe3dc;font-size:14px;line-height:1.6}
+  .coach p{margin:0 0 12px}.coach b{color:#fff;font-family:"Fraunces",serif;font-weight:600}
+  .coach-ok{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--teal);color:#08110e;border:none;border-radius:7px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:700}
+  /* first-interview focus: dim the whole room, spotlight only the patience dots + the primer until "Got it" */
+  .coachdim{position:absolute;inset:0;background:rgba(5,7,10,.82);z-index:55;display:none}
+  #room.coaching .coachdim{display:block;animation:ci .35s ease}
+  #room.coaching .room-body{overflow:hidden}
+  #room.coaching .room-top{z-index:56}
+  #room.coaching .room-top>*:not(.patience){opacity:.2;pointer-events:none}
+  #room.coaching .patience{position:relative;outline:2px solid var(--teal);outline-offset:8px;border-radius:4px;animation:spot 1.6s ease-in-out infinite}
+  #room.coaching .coach{position:relative;z-index:56;border-color:var(--teal);box-shadow:0 0 0 1px rgba(63,138,120,.35),0 24px 70px rgba(0,0,0,.7)}
+  @keyframes spot{0%,100%{outline-color:rgba(63,138,120,.95)}50%{outline-color:rgba(63,138,120,.3)}}
+  /* in-room casebook pill: facts on hand without leaving the interview */
+  .cbpill{position:absolute;right:14px;bottom:14px;z-index:51;font-family:"Courier Prime",monospace;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--brass);color:#1d1813;border:none;border-radius:24px;min-height:48px;padding:13px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  .cbpill:active{transform:translateY(1px)}
+  .spent-note{background:rgba(201,162,75,.1);border:1px solid rgba(201,162,75,.3);border-radius:10px;padding:13px 15px;color:#d8cfbd;font-size:13.5px;line-height:1.55;margin-bottom:2px}
+  .spent-note b{color:#fff;font-family:"Fraunces",serif;font-weight:600}
+  .firstread{font-style:italic;color:#b7ad99;font-size:14.5px;line-height:1.6;border-left:2px solid var(--brass);padding:2px 0 2px 14px;margin-bottom:18px}
+  .journalline{font-style:italic;color:#cdbf9a;font-size:14px;line-height:1.6;border:1px dashed rgba(201,162,75,.4);border-radius:10px;padding:12px 14px;margin-bottom:18px}
+  .journalline .jlbl{display:block;font-family:"Courier Prime",monospace;font-style:normal;font-weight:700;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+  .journalline.torn{border-color:rgba(178,56,44,.45);color:#d8a39b}
+  .journalline.torn .jlbl{color:var(--red)}
+  .qgroup{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8b8270;margin:8px 0 0}
+  .transcript{margin-bottom:18px}
+  .tx{margin-bottom:14px}
+  .tx .qq{font-family:"Courier Prime",monospace;font-size:12px;color:var(--brass);letter-spacing:.04em;margin-bottom:5px}
+  .tx .aa{background:var(--ink2);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:11px 14px;font-size:14.5px;line-height:1.55;color:#e2d8c4}
+  .tx .aa.note{color:#b7ad99;font-style:italic;background:transparent;border-style:dashed}
+  .tx .aa b{color:var(--brass);font-style:normal}
+  .qlist{display:flex;flex-direction:column;gap:10px}
+  .qbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:10px;padding:14px 15px;min-height:54px;cursor:pointer;font-family:"Spectral",serif;font-size:15px;line-height:1.35;transition:.12s}
+  .qbtn:hover{border-color:var(--brass);background:#222a35}
+  .qbtn:disabled{opacity:.4;cursor:not-allowed}
+  .qbtn .ct{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#8b8270;white-space:nowrap}
+  .qbtn.press{border-color:rgba(178,56,44,.4)}.qbtn.press .ct{color:var(--red)}
+  .qbtn.risk{opacity:.45;border-style:dashed;border-color:#3a3a3a;background:var(--ink2)}
+  .qbtn.risk:hover{opacity:.62;border-color:#6f6757;background:var(--ink2)}
+  .qbtn.risk .ct{color:#9a9182;font-weight:700}
+  .gone-banner{background:rgba(178,56,44,.12);border:1px solid rgba(178,56,44,.35);border-radius:10px;padding:16px;text-align:center;color:#e7b3ac;font-size:14.5px;line-height:1.6}
+  .gone-banner .h{font-family:"Fraunces",serif;font-size:18px;color:#fff;margin-bottom:6px}
+
+  /* casebook + verdict */
+  .casebook{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:16px}
+  .casebook h4{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 10px}
+  .casebook ul{margin:0;padding:0;list-style:none}
+  .casebook li{font-size:13px;line-height:1.5;padding:4px 0 4px 20px;position:relative;color:#d8cfbd;border-bottom:1px solid rgba(236,226,205,.06)}
+  .casebook li:last-child{border-bottom:none}
+  .casebook li::before{content:"\2713";position:absolute;left:0;color:var(--brass)}
+  .casebook .empty{color:#6f6757;font-style:italic;padding-left:0}.casebook .empty::before{content:""}
+  .verdict-card{background:linear-gradient(180deg,#211a16,#1a1510);border:1px solid rgba(201,162,75,.25);border-radius:12px;padding:20px 18px}
+  .verdict-card h3{font-family:"Fraunces",serif;font-weight:600;font-size:20px;margin:0 0 4px}
+  .verdict-card .sub{font-family:"Courier Prime",monospace;font-size:11px;color:#9a9182;margin-bottom:16px}
+  .sentence{font-family:"Spectral",serif;font-size:18px;line-height:2.2;color:#e8dfcc}
+  .slot{display:inline-block;cursor:pointer;border-bottom:2px dashed var(--brass);color:var(--brass);padding:3px 12px;margin:0 2px;min-width:90px;min-height:34px;text-align:center;border-radius:4px 4px 0 0;transition:.15s}
+  .slot:hover{background:rgba(201,162,75,.12)}
+  .slot.filled{border-bottom-style:solid;color:var(--paper);background:rgba(201,162,75,.1)}
+  .verdict-card .submit{margin-top:18px;width:100%}
+  .vwarn{font-family:"Courier Prime",monospace;font-size:12px;color:var(--red);margin-top:12px;min-height:16px;line-height:1.5}
+
+  /* chooser sheet */
+  .ov{position:fixed;inset:0;background:rgba(6,8,11,.8);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:0}
+  .ov.show{display:flex}
+  .sheet{background:var(--ink2);border:1px solid var(--line);border-radius:16px 16px 0 0;max-width:520px;width:100%;padding:22px 18px 28px;box-shadow:0 -20px 60px rgba(0,0,0,.6);max-height:84vh;overflow:auto}
+  .sheet h3{font-family:"Fraunces",serif;font-weight:600;font-size:20px;margin:0 0 14px;text-align:center}
+  .choice{display:block;width:100%;text-align:left;background:var(--ink3);border:1px solid var(--line);color:var(--paper);border-radius:10px;padding:14px;margin-bottom:9px;min-height:52px;cursor:pointer;font-family:"Spectral",serif;font-size:14.5px;line-height:1.4;transition:.12s}
+  .choice:hover{border-color:var(--brass);background:#262e3a}.choice b{font-family:"Fraunces",serif}
+  .sheet .close{display:block;margin:6px auto 0;background:transparent;border:none;color:#8b8270;font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;min-height:44px}
+  @media(min-width:560px){.ov{align-items:center}.sheet{border-radius:16px}}
+
+  /* result */
+  #result{display:none;text-align:center;min-height:80vh;flex-direction:column;justify-content:center}
+  #result.show{display:flex}
+  .verdictname{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(34px,9vw,64px);margin:6px 0;line-height:1;color:var(--teal)}
+  .scoreline{font-family:"Courier Prime",monospace;font-size:14px;color:#c9bfac;margin:14px 0 4px}.scoreline b{color:var(--brass);font-size:21px}
+  .rankwrap{margin:16px 0 2px}
+  .ranknote{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8b8270;margin-top:12px}
+  .resmulto{max-width:540px;margin:14px auto 0;font-size:16px;line-height:1.65;color:#c9bfac}.resmulto b{color:var(--paper)}
+  .lbcard{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:6px;margin:22px auto 0;max-width:520px;text-align:left}
+  .lbhead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+  .lbhead h3{font-family:"Fraunces",serif;font-weight:600;margin:0;font-size:18px}
+  .lbhead span{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8b8270}
+  .lbrow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid rgba(236,226,205,.07)}
+  .lbrow .rk{font-family:"Courier Prime",monospace;color:var(--brass);font-weight:700}
+  .lbrow .who{font-size:15px;color:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lbrow .who small{color:#8b8270;font-family:"Courier Prime",monospace;font-size:10px;display:block}
+  .lbrow .tm{font-family:"Courier Prime",monospace;font-weight:700;color:#d8cfbd}
+  .lbrow.me{background:rgba(201,162,75,.1);border-radius:8px}.lbrow.me .who{color:var(--brass)}
+  .lbnote{font-family:"Courier Prime",monospace;font-size:11px;color:#6f6757;text-align:center;padding:12px;line-height:1.6}
+  .topactions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+
+  @media(max-width:560px){.evgrid,.files{grid-template-columns:1fr}.wrap{padding:16px 14px 50px}.sentence{font-size:16px}}
+  /* iPad and up: tighter grids — 6 partners in 3×2, evidence in 3 columns */
+  @media(min-width:760px){.evgrid{grid-template-columns:repeat(3,1fr)}.files{grid-template-columns:repeat(3,1fr)}}
+  /* desktop: larger reading sizes (mobile sizes read small at arm's length on a monitor) */
+  @media(min-width:900px){
+    .lead{font-size:17px}
+    .ev h4{font-size:12px}.ev p{font-size:15px}.ev .tap{font-size:11px}
+    .dossier{font-size:17px}.brief{font-size:18px}
+    .tb-l{font-size:12px}.timer{font-size:22px}
+    .tab{font-size:13px}.tab .n{font-size:11px}
+    .room-body{max-width:720px}
+    .qbtn{font-size:16px}.qbtn .ct{font-size:11px}.qgroup{font-size:11px}
+    .tx .qq{font-size:13px}.tx .aa{font-size:15.5px}
+    .firstread{font-size:15.5px}.journalline{font-size:15px}
+    .coach{font-size:15px}.spent-note{font-size:14.5px}.gone-banner{font-size:15.5px}
+    .casebook li{font-size:14.5px}
+    .sentence{font-size:19.5px}.choice{font-size:15.5px}
+    .resmulto{font-size:17px}.scoreline{font-size:15px}
+    .lbrow .who{font-size:16px}.lbrow .who small{font-size:11px}.lbnote{font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+</style>
+
+<div id="cine" onclick="skipCine()"><div>
+  <div class="cine-rh" id="cRH">Rocket Health</div>
+  <div class="cine-presents" id="cPresents">presents</div>
+  <h1 class="cine-title" id="cTitle">The Last Session</h1>
+  <div class="cine-sub" id="cSub">Case File 1147 · Confidential</div>
+</div><div class="cine-skip">tap to skip</div></div>
+
+<div class="wrap">
+  <section id="intro">
+    <div class="eyebrow">Rocket Health</div>
+    <div class="pretitle">presents</div>
+    <h1 class="title">The <em>Last</em> Session</h1>
+    <p class="brief">Dr. Harlan Vance, founder of the Westview Psychology Group, is dead in the records room. Six of his partners were in the building. <b>One of them did it.</b></p>
+    <p class="brief">The detectives can read the evidence. They brought <b>you</b> — a consulting psychologist — to read the people. But people only let you push so far.</p>
+    <div class="namebox"><label for="name">Sign the case log</label><input id="name" type="text" maxlength="22" placeholder="Your name" autocomplete="off"></div>
+    <div style="margin-top:22px"><button class="btn btn-primary" id="openBtn" disabled>Open the file →</button></div>
+  </section>
+
+  <section id="brief">
+    <div class="bhead"><div class="eyebrow">Consultant Briefing</div><h2 class="btitle">The <em>Last</em> Session</h2><div class="stamp">One of them did it</div></div>
+    <div class="dossier">
+      <h4>The case</h4><p>Last night, after the building emptied, founder <b>Dr. Harlan Vance</b> was killed in the records room. In his final week he'd quietly threatened the future of every partner. One of them made the threat permanent.</p>
+      <div class="rule"></div>
+      <h4>The scene</h4><p>Examine it freely — the body, the mug, the air, and <b>Vance's own session journal</b>. He kept a clinical page on every partner; each page waits in that partner's interview room. Three pages have been torn out. The scene tells you what the killer is <i>like</i> — the partners must tell you the rest.</p>
+      <div class="rule"></div>
+      <h4>The partners</h4><p>Sit across from each one and choose your questions. <b>They'll only take so much.</b> Every question shows its cost in patience — and when one more would be one too many, it says so plainly: <b>they'll walk</b>, for good. You can't ask everything of everyone. Spend their patience where it counts — and listen well: say back what you see in someone, get it right, and they'll give you a little more.</p>
+      <div class="rule"></div>
+      <h4>The verdict</h4><p>Name <b>who</b> did it, <b>why</b>, and <b>how</b>. It only holds if all three are right — and it won't tell you which part is wrong. The clock is your score; the fewer questions you needed, the sharper you look.</p>
+      <div class="lineup" id="lineup"></div>
+    </div>
+    <div class="begin"><button class="btn btn-primary" id="beginBtn">Begin the investigation →</button></div>
+  </section>
+
+  <section id="game">
+    <div class="topbar">
+      <div class="tb-l">Consultant: <b id="who">—</b><div id="qcount" style="margin-top:3px">0 questions asked</div></div>
+      <div class="tb-r"><div class="timer" id="timer">00:00</div><div class="pen" id="penNote"></div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="scene">The Scene<span class="n" id="sceneN">examine freely</span></button>
+      <button class="tab" data-tab="suspects">Partners<span class="n" id="suspN">0 / 6 seen</span></button>
+      <button class="tab" data-tab="accuse">File Verdict<span class="n">who · why · how</span></button>
+    </div>
+    <div class="panel active" id="panel-scene">
+      <p class="lead">The records room, sealed since last night. Tap anything to examine it. Everything here is free — it's the people who'll cost you.</p>
+      <div class="evgrid" id="evGrid"></div>
+    </div>
+    <div class="panel" id="panel-suspects">
+      <p class="lead">Six partners waiting in separate rooms. Tap one to sit down. Choose your questions carefully — patience runs out.</p>
+      <div class="files" id="fileGrid"></div>
+    </div>
+    <div class="panel" id="panel-accuse">
+      <div class="casebook"><h4>Your casebook</h4><ul id="cbList"><li class="empty">Empty. Work the scene and the partners first.</li></ul></div>
+      <div class="verdict-card">
+        <h3>File your verdict</h3><div class="sub">Fill all three. It locks only if the whole case holds.</div>
+        <div class="sentence">Dr. <span class="slot" id="slot-who" data-kind="who">who?</span> killed Harlan Vance. The motive: <span class="slot" id="slot-why" data-kind="why">why?</span>. The method: <span class="slot" id="slot-how" data-kind="how">how?</span>.</div>
+        <button class="btn btn-primary submit" id="submitVerdict" disabled>Name your case</button>
+        <div class="vwarn" id="vwarn"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="result">
+    <div class="eyebrow" id="resEyebrow">Case Closed · Confession Signed</div>
+    <h2 class="verdictname" id="verdictname"></h2>
+    <div class="scoreline" id="scoreline"></div>
+    <div class="rankwrap"><span class="stamp" id="rankStamp"></span><div class="ranknote" id="rankNote"></div></div>
+    <p class="resmulto" id="resMulto"></p>
+    <div class="lbcard"><div class="lbhead"><h3>The Board</h3><span>sealed until the reveal</span></div><div id="lbrows"><div class="lbnote">Logging your time…</div></div><div class="lbnote" id="lbfoot"></div></div>
+    <div class="topactions"><button class="btn btn-primary" id="shareBtn">Copy share card</button><button class="btn btn-ghost" id="againBtn">New case file</button></div>
+  </section>
+</div>
+
+<!-- interrogation room -->
+<div id="room">
+  <div class="coachdim"></div>
+  <div class="room-top">
+    <button class="back" onclick="closeRoom()" aria-label="Back">‹</button>
+    <span id="roomBlot"></span>
+    <div class="room-id"><div class="nm" id="roomName"></div><div class="role" id="roomRole"></div></div>
+    <div class="patience"><span class="lbl">Patience</span><div class="pdots" id="pdots"></div></div>
+  </div>
+  <div class="room-body">
+    <div class="coach" id="coach" style="display:none">
+      <p><b>Read the dots.</b> Top-right is how much patience this partner has left. Every question spends some — an observation or a question costs 1, a hard press costs 2. Ask for more than they've got left and they get up and walk, for good. So make each one count. One kindness: <b>listening is free</b> — read them right and they may even give you more.</p>
+      <button type="button" class="coach-ok" onclick="coached=true;renderRoom(curRoom)">Got it</button>
+    </div>
+    <div class="firstread" id="firstread"></div>
+    <div class="journalline" id="jline" style="display:none"></div>
+    <div class="transcript" id="transcript"></div>
+    <div class="qlist" id="qlist"></div>
+  </div>
+  <button class="cbpill" id="cbPill" onclick="openCasebook()">Casebook</button>
+</div>
+
+<!-- chooser -->
+<div class="ov" id="ov"><div class="sheet"><h3 id="ovTitle"></h3><div id="ovChoices"></div><button class="close" onclick="closeOv()">cancel</button></div></div>
+
+<script>
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function inkblot(seed){const r=mulberry32(seed),cx=50,cy=52,pts=7;let half=[];
+  for(let i=0;i<=pts;i++){const a=Math.PI*(i/pts)-Math.PI/2,rad=20+r()*22;half.push([cx-Math.cos(a)*rad,cy-Math.sin(a)*rad]);}
+  let d="M"+half[0][0]+" "+half[0][1];
+  for(let i=1;i<half.length;i++){const[px,py]=half[i-1],[x,y]=half[i];d+=" Q"+(px-6+r()*8)+" "+((py+y)/2)+" "+x+" "+y;}
+  for(let i=half.length-1;i>=0;i--){const[x,y]=half[i];d+=" L"+(2*cx-x)+" "+y;}d+=" Z";let dots="";
+  for(let i=0;i<4;i++){const dx=8+r()*18,dy=18+r()*48,rr=2+r()*4;dots+=`<circle cx="${cx-dx}" cy="${dy}" r="${rr}"/><circle cx="${cx+dx}" cy="${dy}" r="${rr}"/>`;}
+  return `<svg class="blot" viewBox="0 0 100 100" aria-hidden="true"><g fill="#1d1813"><path d="${d}"/>${dots}</g></svg>`;}
+
+/* Portrait: load assets/portraits/<slug>.webp, fall back to the inkblot if the file is absent. */
+function slugify(n){return n.toLowerCase().replace(/^dr\.?\s+/,"").replace(/[^a-z]+/g,"-").replace(/(^-|-$)/g,"");}
+function face(s){return `<img class="blot" alt="${s.name}" loading="lazy" src="assets/portraits/${slugify(s.name)}.webp" onerror="this.outerHTML=inkblot(${s.seed})">`;}
+
+/* ---- data: traits distinct, no single giveaway; methods in family pairs ----
+   Fairness rules: read/vance/bond/jreact never reveal forensic traits; each point embeds exactly one TRUE trait of pointTarget;
+   access answers stay content-symmetric between method pair-mates; all narrative is killer-neutral (about the secret, never the night). */
+const SUSPECTS=[
+ {seed:11,name:"Dr. Vivian Reyes",role:"CBT · Senior Partner",hand:"right",drink:"black coffee",tell:"spirals",scent:"antiseptic",method:"bronze",
+  read:"She's seated before you offer the chair. “Let's be efficient — you have questions, I have a practice to hold together.” Sharp eyes do a quick audit of you, then soften. Deliberately. Like a choice.",
+  journal:"Feb 9. Told Vivian I'm reweighing the senior chair. She thanked me for my transparency, then scheduled a meeting to unschedule the decision. She'd burn this building down before she'd be demoted in it. Worth remembering: she built half of it.",
+  journal2:"Mar 19. Vivian again. I keep writing ‘she'd burn the building down’ and neglecting to write down who keeps handing her matches. The chair was never the point — being consulted was. I forget that the people I built can watch me building.",
+  vance:"“Three facts. He hired me when this place was two rooms and a fern. He never said ‘well done’ without a footnote. And the brass plaque from our first door is in my desk drawer, because he gave it to me. People are rarely one thing, detective.”",
+  bond:"“Marcus, oddly. We've fought every Thursday case conference for twenty years. You can't fake disagreement that consistent. Everyone else here manages me; he argues. That's rarer than loyalty.”",
+  jreact:"She doesn't flinch. “I know what his page says. He read it to me himself, like homework. Demotion, matches, arson.” A pause; the structure slips one notch. “He also kept the plaque from our first door. People file the evidence that flatters their argument. He taught me that.”",
+  close:"In the interview room, Vivian asks for a legal pad and drafts a transition plan for the practice she just orphaned. It's excellent. That's the unbearable part.",
+  motiveLabel:"a chair Vance was about to hand away",
+  motiveFull:"to keep the senior chair Vance was handing away",
+  motiveNote:"Reyes, on motive: the senior chair was being handed to someone else.",
+  alibi:"“Left at seven. Dinner at Aldo's — I keep the reservation card, in case anyone asks. Someone always asks.”",
+  spin:"“Three answers. One: yes, the senior chair — he was reweighing it. Two: a chair is furniture. Three: examine the evidence for the thought ‘Vivian kills over furniture’ and tell me honestly whether it survives scrutiny.”",
+  point:"“If anyone cracked, it's Marcus. Twenty years of Thursdays and I know his weather — lately his legal pad is black to the edges, <b>tiny notes crammed down every margin</b>. That's not scholarship. That's a man arguing with himself.”",
+  pointTarget:1,pointTrait:"tell",
+  access:"“Senior partners hold keys to the founder's wing — Harlan's office, the lobby, the records room. Two of us carry that set.”",
+  reflect:"It sounds exhausting — holding this whole place together while everyone watches to see if you'll drop it.",
+  ryes:"The audit behind her eyes stops. “Twenty years, and you're the first person in this building to say that out loud.” Her shoulders come down an inch — from her, an enormous concession.",
+  rno:"A beat. “That's a generous reading. Of someone.” The audit resumes; whatever window was open is now shut."},
+ {seed:27,name:"Dr. Marcus Hale",role:"Psychoanalysis",hand:"left",drink:"black coffee",tell:"margins",scent:"sandalwood",method:"sedative",
+  read:"He lets the silence do the introductions, watching your hands the way you watch his. When he finally speaks, it's to observe that you chose the chair facing the door. “Interesting.”",
+  journal:"Feb 14. Marcus signed a discharge note he shouldn't have. I keep the proof the way he keeps Thursday's crossword — close, and in pen. One call to the board ends him. He knows. He'd have a name for what I'm doing if it were anyone's file but his.",
+  journal2:"Mar 21. Marcus left Thursday's crossword on my desk, half-finished, 14-across blank. An apology, in our dialect. Or an opening offer. I've held that proof so long I can no longer tell whether it's a file or a hostage.",
+  vance:"“You're asking for a eulogy and hoping for a confession. Noted.” A pause. “Harlan and I did the Thursday crossword in pen for fifteen years. He's gone one day, and I find I can't fill in 14-across. Make of the transference what you will.”",
+  bond:"“Trust is a strong word for colleagues. But — Vivian. Twenty years of her telling me precisely why I'm wrong, on schedule. An honest opponent is worth more than an agreeable friend. Don't tell her. She'd schedule a meeting about it.”",
+  jreact:"A long silence, fully inhabited. “He wrote that one call would end me. Or words to that effect.” He turns his cup a quarter-turn. “I knew exactly what I was in that journal: material. The trouble with being someone's material is you start to wonder what the final chapter needs.”",
+  close:"Hale's confession is two sentences long. The detectives keep waiting for more, but he has spent thirty years knowing exactly when a session is over.",
+  motiveLabel:"a phone call Vance was ready to make",
+  motiveFull:"to stop the board call that would end his career",
+  motiveNote:"Hale, on motive: one call to the board could end him.",
+  alibi:"“I signed out at half past eight. Before that, alone with my notes. I'm aware ‘alone’ is doing a lot of work in that sentence.”",
+  spin:"“You already know, or you wouldn't ask this well. A discharge note I should never have signed — and a board whose number he liked to recite at me. Interesting, though, that you assume wanting a call unmade is the same as stopping the caller.”",
+  point:"“Lena. Something curdled between her and Harlan this winter. She's taken to carrying <b>black coffee she never drinks</b> — a prop, for the hands. One wonders what the hands would otherwise be doing.”",
+  pointTarget:4,pointTrait:"drink",
+  access:"“The dispensary, since you ask. Two of us hold a key — it comes with prescribing privileges. The log in there knows more about my comings and goings than I do.”",
+  reflect:"You'd rather understand this room than be comforted by it.",
+  ryes:"Something shifts behind the stillness. “Reflective listening. Textbook execution.” A pause. “It worked. How annoying.” He settles back; the session, apparently, continues.",
+  rno:"“Hm.” One eyebrow files your attempt under <i>interesting</i>. “Whose chart did that come from? Not mine.”"},
+ {seed:43,name:"Dr. Priya Anand",role:"Child Psychology",hand:"right",drink:"green tea",tell:"spirals",scent:"sandalwood",method:"tampered",
+  read:"She asks if you'd like some water before you've sat down, and somehow you're already holding a cup. Warm, quick to smile — and watching you with the calm of someone who has de-escalated far scarier rooms than this one.",
+  journal:"Feb 20. A parent claims Priya crossed a line. I'm obligated to pass it on, and told her so. She begged — actually begged — then apologised for begging, then offered me tea. The kindest person in this practice, and the most terrified of not being seen as kind.",
+  journal2:"Mar 24. Priya slid one of her ridiculous fidget toys across my desk today, mid-argument, as if I were a parent in crisis. I am, possibly. The complaint may be nothing. The obligation may be me, enjoying the leverage. Sit with that, Harlan.",
+  vance:"“I once watched him talk a terrified sixteen-year-old into staying in treatment with nothing but patience. The same patience he used on us, like a lever. He'd remember your daughter's name and weaponise your week. You could love him and want to scream in the same hour.”",
+  bond:"“Lena. There was a spring when she was drowning and she let me carry her caseload — do you know what it costs someone like her to let you? She paid me back by never once pretending it didn't happen. That's trust, in my book.”",
+  jreact:"She listens the way she'd want a child told bad news — hands still, eyes on yours. “‘Obligated.’ That's the word he used with me, too.” She slides a fidget toy across the table, possibly for you. “You can love a rule-keeper and still want to scream. Most of us here did both.”",
+  close:"Priya asks only that someone remember to water the waiting-room plants. “The children notice,” she says, “when things are left to die.” Then she signs.",
+  motiveLabel:"a report Vance was bound to pass on",
+  motiveFull:"to stop the complaint Vance was about to pass on",
+  motiveNote:"Anand, on motive: a parent's complaint was due to be passed on.",
+  alibi:"“Out by six — bath time is non-negotiable in my house. The nanny can vouch for me. So can the bath duck, if it comes to that.”",
+  spin:"“That's a fair question — lots of people are asking it.” The smile holds. “A parent misread a session, that's all it was. But Harlan kept saying ‘obligated to report it’ like the word was a kindness. A report like that doesn't stay quiet. It follows you.”",
+  point:"“I hate this question... Anil. I trained him; I know his tells. Since it happened he's been <b>sanitising his hands raw</b> — you can smell the clinic on him from across a room. Guilt or grief, I honestly can't tell you which.”",
+  pointTarget:5,pointTrait:"scent",
+  access:"“Keys? Only my office. But repeat prescriptions cross my desk for countersigning — mine and Theo's, that's the system. Harlan's refills included. I hate how that sounds out loud.”",
+  reflect:"You take care of everyone here first, and hope nobody looks too closely at who's taking care of you.",
+  ryes:"Her smile stops being for you and becomes, briefly, hers. “Occupational hazard,” she says, very quietly. “Ask what you need to ask.”",
+  rno:"The smile holds — kind, and bulletproof. “That's sweet. It's also not me. Shall we get back to your questions?”"},
+ {seed:58,name:"Dr. Theo Okafor",role:"Neuropsychology",hand:"left",drink:"green tea",tell:"margins",scent:"antiseptic",method:"tampered",
+  read:"He has aligned the pen, the notepad and the recorder in parallel before you arrive. “For accuracy,” he says, to no one in particular. He watches you the way an instrument reads: precisely, and without apology.",
+  journal:"Mar 2. Told Theo my name goes first on the framework paper. He said nothing, and began straightening the objects on my desk. Forty years of psychometrics and I cannot measure what I took from him this afternoon. First authorship. I can measure it. I just did.",
+  journal2:"Mar 26. Theo re-ran my numbers from 1989, unprompted, and pronounced them sound — flatly, like a verdict. It is the closest thing to love this profession has ever shown me, and I am stealing his paper. Diagnosis at last: the founder is the presenting problem.",
+  vance:"“Define ‘about.’ His h-index? Inflated. His clinical instincts? Irritatingly excellent. He wrote his hypotheses in pen; I never trusted that. In nine years I checked his maths and found one error. He had it framed for his wall. It's still there.”",
+  bond:"“Define trust.” A pause you could park in. “Lena and I have eaten lunch together twice a week for eleven years. Total words exchanged: under three hundred, I'd estimate. It is the only arrangement in this building I would call frictionless. Make of that what you like.”",
+  jreact:"“I know what it says. I read upside-down; he knew that, and left it open anyway.” He aligns your pen with the edge of the table. “It will say I went quiet about the paper. Quiet is what I do instead of volume. He was never wrong about people — only about what to do with them.”",
+  close:"Okafor corrects two dates in his confession before signing it. “If it's going in a file,” he says, “it will at least be accurate.”",
+  motiveLabel:"a name Vance was putting first",
+  motiveFull:"to take back the research Vance was claiming as his own",
+  motiveNote:"Okafor, on motive: his name was being taken off his own work.",
+  alibi:"“I left at 7:40. The lab analysis auto-logged until 7:36; walking to the door takes four minutes. I've timed it.”",
+  spin:"“Define ‘have on.’ He had my framework with his name in first position. That isn't leverage; that's theft with a citation. I was preparing a correction — a written one. We resolve authorship disputes in journals, not records rooms.”",
+  point:"“I don't speculate without data. One observation, then: Vivian's agenda from last week's case conference is <b>inked with spirals to the page edge</b>. Density of doodling correlates with agitation. Draw your own conclusion. I decline to draw mine.”",
+  pointTarget:0,pointTrait:"tell",
+  access:"“My office and the lab. Also the medication reviews — Priya and I countersign the practice's scripts, Harlan's among them. You'd find my initials on his last refill. That is a fact, not a confession.”",
+  reflect:"Getting the details exactly right — that's not pedantry. That's how you keep the ground from moving.",
+  ryes:"He recalibrates, visibly. “That is… an accurate formulation.” From him, a standing ovation. He aligns his pen with yours, which appears to be friendship.",
+  rno:"“Imprecise.” No heat in it — the way he'd flag a rounding error. He makes a small note. You don't get one."},
+ {seed:71,name:"Dr. Lena Sokolova",role:"Trauma Specialist",hand:"right",drink:"black coffee",tell:"margins",scent:"sandalwood",method:"sedative",
+  read:"Calm on the surface, never quite still. She's chosen the seat by the window — “I like to see the weather,” she says, in a room where she can also see the door. Her humour arrives dry, half a second late, like she's rationing it.",
+  journal:"Mar 5. Lena and I ended badly because we began badly; the symmetry was the only honest thing about it. She's certain I'll tell her husband. Some days, being known feels so much like a weapon that I let her keep believing I'd use it.",
+  journal2:"Mar 11. Lena counted the exits in my office again today. I pretended not to notice; she pretended not to count. We were both very good at pretending. In the end, that was the whole diagnosis.",
+  vance:"“I'll say true things, and you'll wonder which ones matter. He was the safest room in this building, once. He never raised his voice — he never needed to. And he kept files on the people he loved. Notice that I said loved.”",
+  bond:"“Priya. The spring I couldn't work, she took my caseload and never once made me explain why. Do you know how rare that is — kindness with no invoice attached? If you're listing people I'd lie for, start there. I won't. But start there.”",
+  jreact:"“Feet flat. Three objects. Okay.” She says it to herself, not to you. “Whatever that page says about me, he wrote it watching for a reaction — that was his real instrument, you know. I'm done being a reading. Notice that I'm still in this room. I'd like that on the record.”",
+  close:"Lena signs facing the window. “First room in years where the worst had already happened,” she says. “You'd be amazed how calm that makes a person.”",
+  motiveLabel:"a secret Vance was threatening to tell",
+  motiveFull:"to keep the affair from reaching her husband",
+  motiveNote:"Sokolova, on motive: a secret of hers was about to be told.",
+  alibi:"“I left around eight. I always know exactly when I leave a building. Don't read too much into that — or do. It's your job.”",
+  spin:"“I notice I want to leave this room right now. I'm not going to.” A breath. “What Harlan and I were is nobody's business. But he'd started saying ‘your husband deserves the truth’ like it was mercy. A secret stops being yours the moment someone else is holding it.”",
+  point:"“Marcus. Our offices share a wall — I heard him and Harlan shouting on the Monday. And lately his <b>sandalwood arrives before he does</b>. A man wearing that much of everything is rehearsing something.”",
+  pointTarget:1,pointTrait:"scent",
+  access:"“I hold a dispensary key. Two of us do — it comes with prescribing. I'm aware of exactly how that sounds this week.”",
+  reflect:"You like knowing where the exits are. Not because you plan to leave — so that staying is a choice.",
+  ryes:"She laughs — once, surprised by it. “A consultant who reads the room and not just the file. Fine.” She turns her chair an inch toward you, away from the window.",
+  rno:"“Mm.” Half a second, perfectly rationed. “You've read somebody right. Keep going — whose page was that?” The weather stays where it is."},
+ {seed:90,name:"Dr. Anil Varma",role:"Clinical · Junior Partner",hand:"left",drink:"green tea",tell:"spirals",scent:"antiseptic",method:"bronze",
+  read:"He stands when you enter, then apologises for standing. “Whatever you need. Seriously. I made a timeline of my whole week, if that helps? It's laminated.” His leg won't stop bouncing, and he keeps noticing that it won't.",
+  journal:"Mar 8. Anil has been moving money out of the practice fund. He doesn't know that I count. The boy laminated his offer letter, for heaven's sake — nobody worships an institution that hard and robs it, unless he's saving something he loves more. Find out what.",
+  journal2:"Mar 28. Followed Anil's money. Not horses, not crypto — his father's clinic in Pune, kept breathing a year past its means. I built this place instead of grieving mine; he raids ours to save his. We are not so different. I should be kinder about it. I won't be.",
+  vance:"“He signed my partnership letter and said, ‘Don't make me regret the ink.’ I thought that was a joke for about two years. He saw everything, everyone. People say that like a tribute. Be seen like that all day, every day, then tell me it's a tribute.”",
+  bond:"“Dr. Reyes. Vivian. She voted for my partnership when Harlan hesitated — I still have the voicemail where she says ‘he's ready.’ I've listened to it a normal amount of times. Her being disappointed in me would be worse than anything a board could do.”",
+  jreact:"“You don't have to read it. I can guess it to the comma — the fund, the transfers, ‘he doesn't know I count.’” A laugh that doesn't quite work. “He knew. Okay. He knew.” He looks at his hands. “The stupid part? Some piece of me is relieved. Being seen by Harlan was terrifying. But it was being seen.”",
+  close:"Anil explains everything in perfect chronological order, twice, then asks — very quietly — whether his father's clinic will have to be in the papers.",
+  motiveLabel:"a discovery Vance was keeping to himself",
+  motiveFull:"to bury what Vance had found in the practice fund",
+  motiveNote:"Varma, on motive: something he moved had been quietly found.",
+  alibi:"“Nine, maybe a few minutes after. I was last out — locked up, checked the thermostat twice. You can ask... well. No one, I suppose. That's the problem with being last.”",
+  spin:"“Okay. Short version: he'd been reading the practice accounts. Closely. Which is fine! Because it was borrowing — documented borrowing, I have a spreadsheet—” He stops. “He found what I moved. He never said a word to me. That silence was the loudest thing in this building.”",
+  point:"“I keep landing on Theo, and I feel awful about it. He's at the kettle four times a day now — <b>green tea, always</b> — and he stands there aligning the mugs by height. People who need that much order are pressing something down. Right? Or is that just me.”",
+  pointTarget:3,pointTrait:"drink",
+  access:"“I lock up most nights, so — the founder's wing, the lobby, records. The same set Dr. Reyes carries. I counted the keys once. Eleven. I count things when I'm nervous. You may have noticed.”",
+  reflect:"You're working very hard, right now, at being easy to like.",
+  ryes:"The leg stops bouncing. “Oh,” he says, like a diagnosis. “Yeah.” One real breath, possibly the first today. “Okay. What do you need?”",
+  rno:"“Yes! Absolutely—” He stops. “Sorry. No. That one isn't me, is it.” He winces. “I even agree wrong.” The leg resumes."},
+];
+
+/* Methods are families of two instruments; the body narrows to a family, suspects' access answers (or the liar) name the instrument. */
+const FAMILY_SYMPTOM={
+ bronze:"A single heavy blow to the temple. Whatever struck him had real weight and a hard edge — and it is not in this room.",
+ sedative:"No wound at all — just one small puncture inside the elbow. Something was injected, by someone unhurried.",
+ tampered:"No wound, no puncture. His heart simply stopped — and his evening medication sat right there, taken on schedule."};
+const FAMILY_TAG={bronze:"a heavy blow — the weapon left with the killer",sedative:"a needle mark — something injected",tampered:"no marks — his own medication turned on him"};
+const INSTRUMENTS={
+ bronze:{award:"a blow from the bronze Founder's Award",bookend:"a blow from the marble bookend on his shelf"},
+ sedative:{vial:"a sedative drawn from the locked dispensary",pen:"an overdose from the first-aid adrenaline pen"},
+ tampered:{pills:"his heart pills, swapped for look-alikes",drops:"his sleeping drops, dosed far past safe"}};
+const INSTRUMENT_DETAIL={
+ award:"the Founder's Award is gone from the lobby plinth, and the plinth has been wiped clean",
+ bookend:"one of the marble bookends on Harlan's shelf has lost its twin",
+ vial:"the dispensary log shows one sedative vial signed out last night — with no name against it",
+ pen:"the dispensary log is clean, but the first-aid cabinet hangs open with one adrenaline pen missing",
+ pills:"the refill in Harlan's pill bottle doesn't match the pharmacy's batch number",
+ drops:"Harlan's sleeping drops were new on Monday, and the bottle is nearly empty"};
+
+/* Observation copy: oblique on the suspect side (one easy inference), explicit on the scene side. */
+const OBS={
+ hand:{left:"They take the pen and sign — dragging the heel of their hand through the wet ink as they go.",right:"A clean signature, the pen sweeping away from the wrist, the ink untouched."},
+ drink:{"black coffee":"You offer the tray. They wave off the kettle and take the dark pot — no milk, no sugar — and drain it like it's part of the job.","green tea":"They glance past the coffee and ask for the kettle — leaves, not grounds — then cradle the cup like a small patient."},
+ tell:{spirals:"While they talk, their pen keeps moving — loops inside loops, a slow storm system growing in the corner of the page.",margins:"They've already covered the white edges of your form — tiny print climbing the margins like ivy."},
+ scent:{antiseptic:"Their handshake is cool and very clean. Up close they smell of a clinic corridor — sharp, scrubbed, medical.",sandalwood:"Up close: warm wood and amber, a cologne that arrives half a second before they do."}};
+const OBS_TAG={
+ hand:{left:"smudged the wet ink signing",right:"signs clean, pen away from the wrist"},
+ drink:{"black coffee":"drains the pot, black","green tea":"asks for the kettle"},
+ tell:{spirals:"pen makes loops inside loops",margins:"tiny notes climb the margins"},
+ scent:{antiseptic:"smells of a clinic corridor",sandalwood:"wears warm wood and amber"}};
+const ACCESS_TAG={bronze:"holds keys to the founder's wing",sedative:"holds a dispensary key",tampered:"countersigns the practice's scripts"};
+
+/* ---- state ---- */
+let killer=0,liar=0,playerName="",t0=0,tick=null,wrong=0,totalQ=0,curRoom=null;
+let salvage=0,shareText=""; // salvage: offices tossed after storm-outs (+60s each); shareText: spoiler-safe share card
+let killerInfo={},pulled={},signInDone=false,verdict={who:null,why:null,how:null};
+let instrument="",tornSet=new Set(); // per-session: exact murder instrument, and which journal pages are torn (killer + 2 decoys)
+let convo=[]; // per suspect {patience,stormed,asked:{},transcript:[],learned:{},hearsay:{},sawJournal}
+let coached=false; // show the one-time "how patience works" note on the first interview only
+const $=id=>document.getElementById(id);
+function shuf(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+
+const nameInput=$("name");
+nameInput.addEventListener("input",()=>{$("openBtn").disabled=!nameInput.value.trim();});
+nameInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&nameInput.value.trim())openFile();});
+$("openBtn").addEventListener("click",openFile);
+$("beginBtn").addEventListener("click",beginGame);
+$("againBtn").addEventListener("click",()=>location.reload());
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
+
+function openFile(){playerName=nameInput.value.trim();if(!playerName)return;$("intro").style.display="none";playCine();}
+let cineTimers=[];
+function playCine(){const c=$("cine");c.classList.add("show");
+  if(window.matchMedia("(prefers-reduced-motion:reduce)").matches){setTimeout(showBrief,400);return;}
+  const seq=[[$("cRH"),"fade-in",200],[$("cPresents"),"fade-in",450],[$("cRH"),"fade-out",2100],[$("cPresents"),"fade-out",2100],[$("cTitle"),"stampin",2950],[$("cSub"),"fade-in",3500]];
+  seq.forEach(([el,cls,ms])=>cineTimers.push(setTimeout(()=>el.classList.add(cls),ms)));
+  cineTimers.push(setTimeout(showBrief,5400));}
+function skipCine(){cineTimers.forEach(clearTimeout);cineTimers=[];showBrief();}
+function showBrief(){$("cine").classList.remove("show");
+  ["cRH","cPresents","cTitle","cSub"].forEach(id=>$(id).className=$(id).className.replace(/fade-in|fade-out|stampin/g,""));
+  const b=$("brief");b.classList.add("show");$("lineup").innerHTML=SUSPECTS.map(s=>`<span class="mini">${face(s)}</span>`).join("");window.scrollTo(0,0);}
+
+function beginGame(){
+  killer=Math.floor(Math.random()*6);killerInfo=SUSPECTS[killer];
+  do{liar=Math.floor(Math.random()*6);}while(liar===killer); // the liar is guilty of a smaller thing, never the murder
+  const variants=Object.keys(INSTRUMENTS[killerInfo.method]);
+  instrument=variants[Math.floor(Math.random()*variants.length)];
+  tornSet=new Set([killer]);while(tornSet.size<3)tornSet.add(Math.floor(Math.random()*6));
+  t0=Date.now();wrong=0;totalQ=0;salvage=0;pulled={};signInDone=false;coached=false;verdict={who:null,why:null,how:null};
+  // rapportOpts: the 3 reflection lines offered per partner — their own + 2 decoys, fixed for the session so reopening the sheet leaks nothing
+  convo=SUSPECTS.map((s,i)=>({patience:5,stormed:false,asked:{},transcript:[],learned:{},hearsay:{},
+    rapportOpts:shuf([i].concat(shuf([0,1,2,3,4,5].filter(x=>x!==i)).slice(0,2)))}));
+  $("who").textContent=playerName;$("brief").classList.remove("show");$("brief").style.display="none";$("game").style.display="block";
+  buildScene();renderPartners();buildVerdict();renderCasebook();updateHud();
+  tick=setInterval(()=>{$("timer").textContent=fmt(elapsed());},250);window.scrollTo(0,0);}
+function elapsed(){return Math.floor((Date.now()-t0)/1000);}
+function fmt(s){const m=Math.floor(s/60);return String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function setTab(n){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===n));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$("panel-"+n).classList.add("active");if(n==="accuse")renderCasebook();}
+function updateHud(){$("qcount").textContent=totalQ+" question"+(totalQ===1?"":"s")+" asked";
+  $("suspN").textContent=convo.filter(c=>Object.keys(c.asked).length||c.opened).length+" / 6 seen";}
+
+/* ---- scene ---- */
+const sceneLeads=[
+ {id:"journal",h:"Vance's Session Journal",lock:"A worn notebook in his desk drawer.",reveal:()=>"Vance kept a clinical page on each partner — each page now waits in that partner's interview room. But <b>three pages have been torn out</b>. Someone didn't want to be read — and didn't want you to know which page mattered."},
+ {id:"method",h:"The Body",lock:"Slumped at the records desk.",reveal:()=>FAMILY_SYMPTOM[killerInfo.method]},
+ {id:"hand",h:"The Coroner's Note",lock:"One line, faxed over this morning.",reveal:()=>`Whoever did this favoured their <b>${killerInfo.hand} hand</b> — the coroner is certain from the angle.`},
+ {id:"drink",h:"The Cold Mug",lock:"On the desk, untouched.",reveal:()=>`A second mug at the scene — not Vance's, his was washed and racked. It held <b>${killerInfo.drink}</b>, long cold.`},
+ {id:"tell",h:"The Notepad",lock:"Half under the body.",reveal:()=>killerInfo.tell==="spirals"?"A visitor's notepad, covered in inked <b>spirals</b>.":"A visitor's notepad, crammed with tiny <b>margin notes</b>."},
+ {id:"scent",h:"The Air",lock:"Something lingers.",reveal:()=>killerInfo.scent==="sandalwood"?"A trace of <b>sandalwood cologne</b> hangs in the air.":"A sharp smell of <b>antiseptic hand-rub</b> lingers."},
+ {id:"signin",h:"Front-Desk Sign-In",lock:"The sheet everyone signs leaving.",reveal:()=>"You now have the true exit times. Press any partner whose story doesn't match it."},
+ {id:"dicta",h:"The Dictaphone",lock:"Still on the desk, tape spooled.",reveal:()=>"Vance's voice, dry as ever: “Session notes, personal. Thirty years reading the people I work with, and the diagnosis I kept missing was mine. I'm meeting one of them tonight, to start putting something right. If you're hearing this, then I was right to be afraid of —” [the tape ends]."},
+ {id:"lastpage",h:"The Last Entry",lock:"The journal's final page, dated yesterday.",reveal:()=>"“Six people I built, and every one of them now holds a reason to unbuild me. A better clinician would call that an outcome measure. Tomorrow I start giving things back.” He didn't get a tomorrow."},
+];
+function buildScene(){const g=$("evGrid");g.innerHTML="";pulled={};
+  sceneLeads.forEach(l=>{const d=document.createElement("div");d.className="ev";d.id="ev-"+l.id;
+    d.innerHTML=`<img class="ev-thumb" alt="" loading="lazy" src="assets/scene/${l.id}.jpg" onerror="this.remove()"><h4>${l.h}</h4><p class="locked">${l.lock}</p><div class="tap">tap to examine</div>`;
+    d.addEventListener("click",()=>{if(pulled[l.id])return;pulled[l.id]=true;if(l.id==="signin")signInDone=true;
+      d.classList.add("done");d.querySelector("p").className="";d.querySelector("p").innerHTML=l.reveal();
+      d.querySelector(".tap").textContent="examined";renderCasebook();if(curRoom!==null)renderRoom(curRoom);});
+    g.appendChild(d);});}
+
+/* ---- partners list ---- */
+function renderPartners(){const g=$("fileGrid");g.innerHTML="";
+  SUSPECTS.forEach((s,i)=>{const c=convo[i];const f=document.createElement("div");f.className="pcard";
+    let state=c.stormed?'<div class="state gone">walked out</div>':(c.opened?'<div class="state done">'+Object.keys(c.asked).length+' asked</div>':'<div class="state">tap to interview</div>');
+    f.innerHTML=`${face(s)}<div class="pcap"><div class="nm">${s.name}</div><div class="role">${s.role}</div>${state}</div>`;
+    f.addEventListener("click",()=>openRoom(i));g.appendChild(f);});
+  updateHud();}
+
+/* ---- interrogation room ---- */
+const QUESTIONS=[
+ {id:"reflect",kind:"listen",label:"Say back what you're reading in them — see if it lands.",ct:"Free · once",cost:0,press:false,
+  ans:null,learn:"reflect"}, // resolved via the chooser sheet, not ask() — see openReflect
+ {id:"drink",kind:"observe",label:"Offer them a drink — see what they take.",ct:"Observe · 1",cost:1,press:false,
+  ans:s=>OBS.drink[s.drink],learn:"drink"},
+ {id:"hand",kind:"observe",label:"Slide over a pen and ask them to note the date.",ct:"Observe · 1",cost:1,press:false,
+  ans:s=>OBS.hand[s.hand],learn:"hand"},
+ {id:"tell",kind:"observe",label:"Glance at the notepad in front of them.",ct:"Observe · 1",cost:1,press:false,
+  ans:s=>OBS.tell[s.tell],learn:"tell"},
+ {id:"scent",kind:"observe",label:"Lean in — shake their hand, catch the air.",ct:"Observe · 1",cost:1,press:false,
+  ans:s=>OBS.scent[s.scent],learn:"scent"},
+ {id:"alibi",kind:"ask",label:"“Where were you when it happened?”",ct:"Ask · 1",cost:1,press:false,
+  ans:(s,i)=>s.alibi+(signInDone?(i===liar?" <i>(But the sign-in sheet says otherwise.)</i>":" <i>(The sign-in sheet backs this up.)</i>"):""),learn:"alibi"},
+ {id:"motive",kind:"ask",label:"“What did Harlan have on you?”",ct:"Ask · 1",cost:1,press:false,ans:s=>s.spin,learn:"motive"},
+ {id:"access",kind:"ask",label:"“What do you have keys to, around here?”",ct:"Ask · 1",cost:1,press:false,
+  ans:s=>s.access+(s.method===killerInfo.method?` <i>Then, quieter:</i> “And you should know — <b>${INSTRUMENT_DETAIL[instrument]}</b>.”`:""),learn:"access"},
+ {id:"point",kind:"ask",label:"“Who do you think did this?”",ct:"Ask · 1",cost:1,press:false,ans:s=>s.point,learn:"point"},
+ {id:"vance",kind:"ask",label:"“Tell me about Harlan.”",ct:"Ask · 1",cost:1,press:false,ans:s=>s.vance,learn:"vance"},
+ {id:"bond",kind:"ask",label:"“Who here do you actually trust?”",ct:"Ask · 1",cost:1,press:false,ans:s=>s.bond,learn:"bond"},
+ {id:"jread",kind:"press",label:"Press: “Vance kept a page on you.”",ct:"Pressure · 2",cost:2,press:true,need:"journal",
+  ans:s=>s.jreact,learn:"jread"},
+ {id:"confront",kind:"press",label:"Press: “The sign-in sheet contradicts you. Explain.”",ct:"Pressure · 2",cost:2,press:true,need:"signin",
+  ans:(s,i)=>i===liar?`Their composure cracks. “Fine — I was still here. Working up the nerve to talk to Harlan myself. I never did.” A breath. “But I'll tell you what I saw on my way out — <b>${INSTRUMENT_DETAIL[instrument]}</b>.” <b>They lied about that night</b> — though a lie isn't proof of murder.`:"“The sheet's right. I've nothing to hide about when I left.” Clean. <b>Their alibi holds.</b>",learn:"confront"},
+];
+function openRoom(i){curRoom=i;convo[i].opened=true;$("room").classList.add("show");renderRoom(i);renderPartners();}
+function closeRoom(){$("room").classList.remove("show");curRoom=null;renderPartners();renderCasebook();}
+function renderRoom(i){const s=SUSPECTS[i],c=convo[i];
+  $("coach").style.display=coached?"none":"block"; // one-time patience primer, first interview only
+  $("room").classList.toggle("coaching",!coached); // dim the room + spotlight patience until the primer is acknowledged
+  $("roomBlot").innerHTML=face(s);$("roomName").textContent=s.name;$("roomRole").textContent=s.role;
+  $("pdots").innerHTML=[0,1,2,3,4].map(k=>`<span class="pdot ${k<c.patience?(c.patience===1?'warn':''):'gone'}"></span>`).join("");
+  $("firstread").textContent=s.read;
+  const j=$("jline");
+  if(pulled.journal){c.sawJournal=true;j.style.display="block";
+    j.classList.toggle("torn",tornSet.has(i));
+    j.innerHTML=`<span class="jlbl">From Vance's journal</span>`+(tornSet.has(i)
+      ?"This page has been torn out. Only the ragged edge remains."
+      :s.journal+(c.asked.jread?`<br><br>${s.journal2}`:""));
+  }else{j.style.display="none";}
+  $("transcript").innerHTML=c.transcript.map(t=>`<div class="tx"><div class="qq">${t.q}</div><div class="aa ${t.note?'note':''}">${t.a}</div></div>`).join("");
+  const ql=$("qlist");
+  if(c.stormed){ql.innerHTML=`<div class="gone-banner"><div class="h">${s.name.replace("Dr. ","")} is gone.</div>You pushed past what they'd take. They shoved back the chair and walked — you won't get another word.<br><br><i>A detective leans in: “We can toss their office for the gist of what Vance had on them. Costs you a minute on the clock — it's waiting on The Scene.”</i></div>`;return;}
+  ql.innerHTML="";
+  if(c.patience===0){const n=document.createElement("div");n.className="spent-note"; // 0 patience: every question now ends the interview — say so plainly
+    n.innerHTML=`<b>${s.name.replace("Dr. ","")} is out of patience.</b> You've taken what they'll freely give. Ask anything more and they'll walk — for good.${!c.asked.reflect?" Listening, though, costs nothing.":""}`;ql.appendChild(n);}
+  [["Listen — costs nothing, once per partner","listen"],["Observe — small things, 1 patience","observe"],["Ask — real questions, 1 patience","ask"],["Press — 2 patience, choose wisely","press"]].forEach(([glabel,kind])=>{
+    const avail=QUESTIONS.filter(q=>q.kind===kind&&!(q.need&&!pulled[q.need])&&!c.asked[q.id]); // presses hidden until their scene lead is examined
+    if(!avail.length)return;
+    const h=document.createElement("div");h.className="qgroup";h.textContent=glabel;ql.appendChild(h);
+    avail.forEach(q=>{
+      const risky=q.cost>c.patience; // labeled gamble: still tappable, but they'll walk
+      const b=document.createElement("button");b.className="qbtn"+(q.press?" press":"")+(risky?" risk":"");
+      b.innerHTML=`<span>${q.label}</span><span class="ct">${risky?"they'll walk":q.ct}</span>`;
+      b.addEventListener("click",()=>ask(i,q));ql.appendChild(b);
+    });
+  });
+  if(!ql.children.length)ql.innerHTML=`<div class="gone-banner" style="background:rgba(63,138,120,.1);border-color:rgba(63,138,120,.3);color:#bcd"><div class="h" style="color:#fff">Nothing more to ask.</div>You've taken everything they'll give. Head back and weigh it up.</div>`;
+}
+function ask(i,q){const c=convo[i];if(c.stormed)return;coached=true; // any action retires the one-time primer
+  if(q.id==="reflect"){openReflect(i);return;} // listening resolves through the chooser, never costs, never storms
+  if(c.patience<q.cost){ // pushed too far -> storm out
+    c.stormed=true;totalQ++;
+    c.transcript.push({q:q.label,a:"They go rigid. “We're done here.” Chair scrapes, door slams.",note:true});
+    addOfficeLead(i); // mercy: their motive stays earnable, at a price, on the scene board
+    renderRoom(i);updateHud();renderPartners();return;
+  }
+  c.patience-=q.cost;c.asked[q.id]=true;totalQ++;c.learned[q.learn]=true;
+  if(q.id==="point"){const s=SUSPECTS[i];convo[s.pointTarget].hearsay[s.pointTrait]=s.name;} // gossip is always true
+  c.transcript.push({q:q.label,a:q.ans(SUSPECTS[i],i)});
+  renderRoom(i);updateHud();renderCasebook();$("room").querySelector(".room-body").scrollTop=99999;
+}
+
+/* ---- rapport: read them right, win a little patience back ---- */
+function openReflect(i){const c=convo[i];if(c.asked.reflect)return;
+  $("ovTitle").textContent="Say it back to them";const box=$("ovChoices");box.innerHTML="";
+  c.rapportOpts.forEach(idx=>{const b=document.createElement("button");b.className="choice";
+    b.innerHTML="“"+SUSPECTS[idx].reflect+"”";
+    b.addEventListener("click",()=>{closeOv();resolveReflect(i,idx);});box.appendChild(b);});
+  $("ov").classList.add("show");}
+function resolveReflect(i,pick){const s=SUSPECTS[i],c=convo[i];c.asked.reflect=true;
+  let a;
+  if(pick===i){ // the reflection that matches their first read
+    if(c.patience<5){c.patience++;a=s.ryes+" <i>(+1 patience — they'll go a little further with you.)</i>";}
+    else a=s.ryes+" <i>(They were already with you — patience was full.)</i>";
+  }else a=s.rno+" <i>(No harm done — but the moment has passed.)</i>";
+  c.transcript.push({q:"You reflect: “"+SUSPECTS[pick].reflect+"”",a});
+  renderRoom(i);renderPartners();$("room").querySelector(".room-body").scrollTop=99999;
+}
+
+/* ---- storm-out salvage: toss their office for the motive, +1:00 ---- */
+function addOfficeLead(i){const s=SUSPECTS[i],id="ev-search-"+i;if($(id))return;
+  const d=document.createElement("div");d.className="ev";d.id=id;
+  d.innerHTML=`<img class="ev-thumb" alt="" loading="lazy" src="assets/scene/search.jpg" onerror="this.remove()"><h4>${s.name}'s Office</h4><p class="locked">They're done talking. The detectives can toss the office for the gist of it — it'll cost you a minute on the clock. (+1:00)</p><div class="tap">tap to search</div>`;
+  d.addEventListener("click",()=>{if(pulled["search-"+i])return;pulled["search-"+i]=true;
+    salvage++;convo[i].learned.motive=true;updatePen();
+    d.classList.add("done");const p=d.querySelector("p");p.className="";
+    p.innerHTML=`Under the desk blotter, enough to reconstruct what Vance had on them. <b>${s.motiveNote}</b> <i>(+1:00 — favours from detectives aren't free.)</i>`;
+    d.querySelector(".tap").textContent="searched";renderCasebook();});
+  $("evGrid").appendChild(d);}
+function updatePen(){const p=wrong+salvage;$("penNote").textContent=p?("+"+p+":00 penalty"):"";}
+
+/* ---- casebook ---- */
+function casebookItems(){const items=[];
+  const tr={hand:`The killer favoured their ${killerInfo.hand} hand.`,drink:`The killer's mug held ${killerInfo.drink}.`,tell:killerInfo.tell==="spirals"?"The killer's notepad: inked spirals.":"The killer's notepad: tiny margin notes.",scent:killerInfo.scent==="sandalwood"?"The air held sandalwood cologne.":"The air held antiseptic hand-rub.",method:`The body: ${FAMILY_TAG[killerInfo.method]}.`};
+  ["hand","drink","tell","scent","method"].forEach(k=>{if(pulled[k])items.push(tr[k]);});
+  if(pulled.journal){
+    const torn=SUSPECTS.filter((s,i)=>tornSet.has(i)&&convo[i].sawJournal).map(s=>s.name.replace("Dr. ",""));
+    items.push("Vance's journal: a page on each partner, three torn out."+(torn.length?` Torn so far: ${torn.join(", ")}.`:""));
+  }
+  const heard=convo.some((c,i)=>(c.learned.access&&SUSPECTS[i].method===killerInfo.method)||(c.learned.confront&&i===liar));
+  if(heard)items.push(`Heard: ${INSTRUMENT_DETAIL[instrument]}.`);
+  convo.forEach((c,i)=>{const s=SUSPECTS[i];const t=[];
+    ["hand","drink","tell","scent"].forEach(k=>{
+      if(c.learned[k])t.push(OBS_TAG[k][s[k]]);
+      else if(c.hearsay[k])t.push(`${OBS_TAG[k][s[k]]} (per ${c.hearsay[k].replace("Dr. ","")})`);});
+    if(c.learned.access)t.push(ACCESS_TAG[s.method]);
+    if(c.learned.confront&&i===liar)t.push("lied about when they left");
+    if(t.length)items.push(`${s.name.replace("Dr. ","")}: ${t.join("; ")}.`);
+    if(c.learned.motive)items.push(s.motiveNote);});
+  return items;}
+const CB_EMPTY='<li class="empty">Empty. Work the scene and the partners first.</li>';
+function renderCasebook(){const items=casebookItems();
+  $("cbList").innerHTML=items.length?items.map(t=>`<li>${t}</li>`).join(""):CB_EMPTY;
+  $("cbPill").textContent=items.length?"Casebook · "+items.length:"Casebook";}
+function openCasebook(){const items=casebookItems();$("ovTitle").textContent="Your casebook";
+  $("ovChoices").innerHTML=`<div class="casebook" style="border:none;background:transparent;padding:0;margin:0"><ul>${items.length?items.map(t=>`<li>${t}</li>`).join(""):CB_EMPTY}</ul></div>`;
+  $("ov").classList.add("show");}
+
+/* ---- verdict ---- */
+function buildVerdict(){document.querySelectorAll(".slot").forEach(sl=>sl.addEventListener("click",()=>openSlot(sl.dataset.kind)));$("submitVerdict").addEventListener("click",submitVerdict);}
+function openSlot(kind){let title,opts;
+  if(kind==="who"){title="Name the killer";opts=SUSPECTS.map((s,i)=>({label:`<b>${s.name}</b> — ${s.role}`,val:i,short:s.name}));}
+  if(kind==="why"){title="The motive";opts=SUSPECTS.map((s,i)=>({label:cap(s.motiveLabel),val:i,short:cap(s.motiveLabel)}));}
+  if(kind==="how"){title="The method";opts=[];Object.keys(INSTRUMENTS).forEach(f=>Object.keys(INSTRUMENTS[f]).forEach(k=>opts.push({label:cap(INSTRUMENTS[f][k]),val:k,short:cap(INSTRUMENTS[f][k])})));}
+  openChoice(title,kind,opts);}
+function openChoice(title,kind,opts){$("ovTitle").textContent=title;const c=$("ovChoices");c.innerHTML="";
+  opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.innerHTML=o.label;b.addEventListener("click",()=>{pickSlot(kind,o);closeOv();});c.appendChild(b);});
+  $("ov").classList.add("show");}
+function closeOv(){$("ov").classList.remove("show");}
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeOv();});
+function pickSlot(kind,o){verdict[kind]=o.val;const sl=$("slot-"+kind);sl.classList.add("filled");
+  sl.textContent=kind==="who"?o.short.replace("Dr. ",""):(o.short.length>24?o.short.slice(0,22)+"…":o.short);
+  $("submitVerdict").disabled=!(verdict.who!==null&&verdict.why!==null&&verdict.how!==null);}
+function submitVerdict(){const ok=(verdict.who===killer)&&(verdict.why===killer)&&(verdict.how===instrument);
+  if(ok)finish();else{wrong++;updatePen();$("vwarn").textContent="Your case doesn't hold up. Something in it is wrong — the room won't tell you what. (+1:00)";}}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function rankOf(){ // detective rank: questions + wrong verdicts (listening and office tosses don't count against you)
+  if(!wrong&&totalQ<=9)return["Surgical","barely a question wasted"];
+  if(!wrong&&totalQ<=16)return["Sharp","a clean, economical read"];
+  if(wrong<=1)return["Thorough","every stone turned, eventually"];
+  return["Bloodhound","lost the scent twice — found it anyway"];}
+function finish(){clearInterval(tick);const raw=elapsed(),total=raw+wrong*60+salvage*60;
+  $("game").style.display="none";const r=$("result");r.classList.add("show");const k=killerInfo;
+  $("verdictname").textContent=k.name.replace("Dr. ","");
+  const tries=wrong?`${wrong} wrong verdict${wrong>1?"s":""}`:"first try";
+  const tossed=salvage?` &nbsp;·&nbsp; ${salvage} office${salvage>1?"s":""} tossed`:"";
+  $("scoreline").innerHTML=`Solved in <b>${fmt(total)}</b> &nbsp;·&nbsp; ${totalQ} question${totalQ===1?"":"s"} &nbsp;·&nbsp; ${tries}`+tossed;
+  const[rk,rn]=rankOf();$("rankStamp").textContent=rk;$("rankNote").textContent=rn;
+  shareText=`The Last Session — Coffee Friday case file\nSolved in ${fmt(total)} · ${totalQ} question${totalQ===1?"":"s"} · ${tries}${salvage?` · ${salvage} office${salvage>1?"s":""} tossed`:""}\nRank: ${rk.toUpperCase()} — ${rn}\n\nThe file is open. Beat my time.`;
+  $("resMulto").innerHTML=`It was <b>${k.name}</b> — ${k.motiveFull}, using ${INSTRUMENTS[k.method][instrument]}.`+` ${SUSPECTS[liar].name.replace("Dr. ","")} lied about that night, but it was guilt of a smaller thing, not murder.`+`<br><br><i>${k.close}</i>`;
+  submitScore(total);window.scrollTo(0,0);}
+
+/* ---- leaderboard (host-sealed) ----
+   Players only submit; standings stay sealed until the host reveals them via board.html.
+   Backend: api/board.js (see vercel.json). Degrades gracefully when the API is absent. */
+const LB_API="api/board";
+async function submitScore(total){const entry={name:playerName,time:total,q:totalQ,wrong:wrong,ts:Date.now()};
+  const rows=$("lbrows");
+  try{const r=await fetch(LB_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)});
+    if(!r.ok)throw new Error("api "+r.status);
+    const d=await r.json();
+    rows.innerHTML=`<div class="lbnote">Your time is on the record: <b>${fmt(total)}</b>.${d.count?` ${d.count} detective${d.count===1?" is":"s are"} on the case so far.`:""}</div>`;
+    $("lbfoot").textContent="Standings stay sealed until the case window closes. Watch for the reveal.";
+  }catch(e){rows.innerHTML='<div class="lbnote">Shared board unavailable here — your time still counts: '+fmt(total)+'</div>';$("lbfoot").textContent="";}}
+
+/* ---- share card (spoiler-safe: no who/why/how) ---- */
+function shareCard(){const done=()=>{$("shareBtn").textContent="Copied ✓";setTimeout(()=>{$("shareBtn").textContent="Copy share card";},1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(shareText).then(done).catch(()=>fallbackCopy(done));
+  else fallbackCopy(done);}
+function fallbackCopy(done){const ta=document.createElement("textarea");ta.value=shareText;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();try{if(document.execCommand("copy"))done();}catch(e){}ta.remove();}
+$("shareBtn").addEventListener("click",shareCard);
+</script>
