@@ -44,6 +44,7 @@ python3 -c "import re;open('check.js','w').write(re.search(r'<script>(.*)</scrip
   - Verdict: `openSlot / pickSlot / submitVerdict`.
   - Result: `rankOf()` (detective rank stamp), `shareCard()` (spoiler-safe clipboard card built in `finish()` as `shareText`).
   - Leaderboard: `submitScore` POSTs to `api/board` — host-sealed; players never see standings (see Deployment).
+  - Ambient score: procedural Web Audio (no audio file). `ensureAudio/startAudio/toggleSound` build a looping A-minor noir pad (`CHORDS` Am·Fmaj7·Dm7·E7 + sine `BASS` + sparse `PENTA` twinkle) through a synthesized convolver reverb. Starts on the Open-the-file gesture (autoplay-safe), gentle 2.5s fade-in; `#soundToggle` mutes and persists in `localStorage` (`ls:sound`). Keep it asset-free and respect the saved mute pref.
 
 ## Game logic & design invariants — DO NOT break these
 

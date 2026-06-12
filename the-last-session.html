@@ -131,6 +131,11 @@
   /* in-room casebook pill: facts on hand without leaving the interview */
   .cbpill{position:absolute;right:14px;bottom:14px;z-index:51;font-family:"Courier Prime",monospace;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--brass);color:#1d1813;border:none;border-radius:24px;min-height:48px;padding:13px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5)}
   .cbpill:active{transform:translateY(1px)}
+  /* ambient-music toggle: small, persistent, out of the way */
+  .sound-toggle{position:fixed;left:14px;bottom:14px;z-index:52;width:46px;height:46px;border-radius:50%;background:rgba(23,29,39,.92);border:1px solid rgba(201,162,75,.45);color:var(--brass);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:.15s}
+  .sound-toggle:hover{border-color:var(--brass);background:#1f2630}
+  .sound-toggle svg{width:20px;height:20px}
+  .sound-toggle.off{color:#6f6757;border-color:rgba(236,226,205,.18)}
   .spent-note{background:rgba(201,162,75,.1);border:1px solid rgba(201,162,75,.3);border-radius:10px;padding:13px 15px;color:#d8cfbd;font-size:13.5px;line-height:1.55;margin-bottom:2px}
   .spent-note b{color:#fff;font-family:"Fraunces",serif;font-weight:600}
   .firstread{font-style:italic;color:#b7ad99;font-size:14.5px;line-height:1.6;border-left:2px solid var(--brass);padding:2px 0 2px 14px;margin-bottom:18px}
@@ -325,6 +330,8 @@
   <button class="cbpill" id="cbPill" onclick="openCasebook()">Casebook</button>
 </div>
 
+<button class="sound-toggle" id="soundToggle" aria-label="Toggle music" title="Music"></button>
+
 <!-- chooser -->
 <div class="ov" id="ov"><div class="sheet"><h3 id="ovTitle"></h3><div id="ovChoices"></div><button class="close" onclick="closeOv()">cancel</button></div></div>
 
@@ -511,7 +518,7 @@ $("beginBtn").addEventListener("click",beginGame);
 $("againBtn").addEventListener("click",()=>location.reload());
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
 
-function openFile(){playerName=nameInput.value.trim();if(!playerName)return;$("intro").style.display="none";playCine();}
+function openFile(){playerName=nameInput.value.trim();if(!playerName)return;startAudio();$("intro").style.display="none";playCine();}
 let cineTimers=[];
 function playCine(){const c=$("cine");c.classList.add("show");
   if(window.matchMedia("(prefers-reduced-motion:reduce)").matches){setTimeout(showBrief,400);return;}
@@ -760,4 +767,50 @@ function shareCard(){const done=()=>{$("shareBtn").textContent="Copied ✓";setT
 function fallbackCopy(done){const ta=document.createElement("textarea");ta.value=shareText;ta.style.position="fixed";ta.style.opacity="0";
   document.body.appendChild(ta);ta.select();try{if(document.execCommand("copy"))done();}catch(e){}ta.remove();}
 $("shareBtn").addEventListener("click",shareCard);
+
+/* ---- ambient noir score: procedural Web Audio, loops seamlessly, no audio asset ----
+   A slow A-minor pad (Am · Fmaj7 · Dm7 · E7 — the dominant gives the noir pull),
+   a warm sine bass, and a sparse high twinkle every other bar. Gentle fade-in on
+   the first user gesture (Open the file); mute toggle persists in localStorage. */
+const SND_ON='<svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5v5h3.2L11 18V6L6.2 9.5H3z" fill="currentColor"/><path d="M14.5 8.5c2 1.8 2 5.2 0 7M17 6c3.4 2.8 3.4 9.2 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5v5h3.2L11 18V6L6.2 9.5H3z" fill="currentColor"/><path d="M15 9.5l5 5M20 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+let actx=null,amaster=null,awet=null,arev=null,asched=null,achord=0,anext=0;
+let amuted=(localStorage.getItem("ls:sound")==="off");
+const A_DUR=5.0,A_VOL=0.2; // seconds per chord; master volume when on
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const CHORDS=[[45,52,57,60],[41,45,48,52],[38,45,48,53],[40,56,59,62]]; // Am Fmaj7 Dm7 E7
+const BASS=[33,29,26,28],PENTA=[69,72,74,76,79]; // low roots; A-minor-pentatonic twinkles
+function ensureAudio(){
+  if(actx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{actx=new AC();}catch(e){actx=null;return;}
+  if(actx.resume)actx.resume();
+  amaster=actx.createGain();amaster.gain.value=0.0001;amaster.connect(actx.destination);
+  arev=actx.createConvolver();const len=Math.floor(actx.sampleRate*2.4),buf=actx.createBuffer(2,len,actx.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+  arev.buffer=buf;awet=actx.createGain();awet.gain.value=0.5;arev.connect(awet);awet.connect(amaster);
+  achord=0;anext=actx.currentTime+0.15;asched=setInterval(aschedule,180);
+}
+function aschedule(){if(!actx)return;if(actx.state==="suspended"&&!amuted&&actx.resume)actx.resume();
+  while(anext<actx.currentTime+0.6){playChord(achord%CHORDS.length,anext);if((achord%2)===1)playTwinkle(anext+A_DUR*0.45);anext+=A_DUR;achord++;}}
+function avoice(freq,t,dur,peak,type,cut){
+  const o=actx.createOscillator();o.type=type;o.frequency.value=freq;
+  const g=actx.createGain(),f=actx.createBiquadFilter();f.type="lowpass";f.frequency.value=cut;f.Q.value=0.6;
+  o.connect(f);f.connect(g);g.connect(amaster);g.connect(arev);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+1.4);
+  g.gain.setValueAtTime(peak,t+dur-1.6);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t);o.stop(t+dur+0.1);}
+function playChord(idx,t){CHORDS[idx].forEach(m=>avoice(mtof(m),t,A_DUR+1.4,0.05,"sawtooth",900));avoice(mtof(BASS[idx]),t,A_DUR+1.0,0.10,"sine",300);}
+function playTwinkle(t){const o=actx.createOscillator();o.type="triangle";o.frequency.value=mtof(PENTA[achord%PENTA.length]+12);
+  const g=actx.createGain();o.connect(g);g.connect(arev);g.connect(amaster);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+2.2);
+  o.start(t);o.stop(t+2.3);}
+function afade(v,dur){if(!actx)return;const t=actx.currentTime;amaster.gain.cancelScheduledValues(t);
+  const cur=Math.max(amaster.gain.value,0.0001);amaster.gain.setValueAtTime(cur,t);amaster.gain.exponentialRampToValueAtTime(Math.max(v,0.0001),t+dur);}
+function startAudio(){if(amuted)return;ensureAudio();afade(A_VOL,2.5);}
+function toggleSound(){amuted=!amuted;localStorage.setItem("ls:sound",amuted?"off":"on");
+  if(!amuted){ensureAudio();if(actx&&actx.state==="suspended"&&actx.resume)actx.resume();}
+  afade(amuted?0.0001:A_VOL,amuted?0.5:1.5);updateSoundBtn();}
+function updateSoundBtn(){const b=$("soundToggle");if(!b)return;b.innerHTML=amuted?SND_OFF:SND_ON;b.classList.toggle("off",amuted);b.setAttribute("aria-pressed",String(!amuted));}
+$("soundToggle").addEventListener("click",toggleSound);
+updateSoundBtn();
 </script>
