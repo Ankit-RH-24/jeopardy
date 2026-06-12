@@ -8,8 +8,22 @@
    GET    ?key=BOARD_KEY       -> full sorted standings (host only)
    DELETE ?key=BOARD_KEY       -> wipe the board for a new case week (host only)   */
 
-const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Resolve the Upstash REST creds regardless of the prefix the Vercel integration
+// applied (e.g. STORAGE_KV_REST_API_URL, UPSTASH_REDIS_REST_URL, or un-prefixed).
+function findEnv(re, exclude) {
+  for (const k of Object.keys(process.env)) {
+    if (re.test(k) && !(exclude && exclude.test(k)) && process.env[k]) return process.env[k];
+  }
+  return undefined;
+}
+const KV_URL =
+  process.env.KV_REST_API_URL ||
+  process.env.UPSTASH_REDIS_REST_URL ||
+  findEnv(/(REST_API_URL|REDIS_REST_URL)$/);
+const KV_TOKEN =
+  process.env.KV_REST_API_TOKEN ||
+  process.env.UPSTASH_REDIS_REST_TOKEN ||
+  findEnv(/(REST_API_TOKEN|REDIS_REST_TOKEN)$/, /READ_ONLY/);
 const KEY = "lastsession:board";
 
 async function redis(cmd) {
