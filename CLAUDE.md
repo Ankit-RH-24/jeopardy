@@ -44,7 +44,7 @@ python3 -c "import re;open('check.js','w').write(re.search(r'<script>(.*)</scrip
   - Verdict: `openSlot / pickSlot / submitVerdict`.
   - Result: `rankOf()` (detective rank stamp), `shareCard()` (spoiler-safe clipboard card built in `finish()` as `shareText`).
   - Leaderboard: `submitScore` POSTs to `api/board` — host-sealed; players never see standings (see Deployment).
-  - Ambient score: procedural Web Audio (no audio file). `ensureAudio/startAudio/toggleSound` build a looping A-minor noir pad (`CHORDS` Am·Fmaj7·Dm7·E7 + sine `BASS` + sparse `PENTA` twinkle) through a synthesized convolver reverb. Starts on the Open-the-file gesture (autoplay-safe), gentle 2.5s fade-in; `#soundToggle` mutes and persists in `localStorage` (`ls:sound`). Keep it asset-free and respect the saved mute pref.
+  - Ambient score: procedural Web Audio (no audio file). `ensureAudio/startAudio/toggleSound` build a looping A-minor noir pad (`CHORDS` Am·Fmaj7·Dm7·E7 + sine `BASS` + sparse `PENTA` twinkle) through a synthesized convolver reverb. Starts on the Open-the-file gesture (autoplay-safe), gentle 2.5s fade-in; the `#soundToggle` speaker button (fixed, bottom-left) mutes and persists in `localStorage` (`ls:sound`). It sits below the chooser sheet (z52) so it never collides with sheet buttons, but a `#cine.show ~ .sound-toggle` rule lifts it above the cinematic (z95) so the cold-open music can be silenced. Keep it asset-free and respect the saved mute pref.
 
 ## Game logic & design invariants — DO NOT break these
 
