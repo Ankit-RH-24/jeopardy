@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coffee Friday Jeopardy — Trailer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue-900:#081548;
+    --blue-800:#0e2a7a;
+    --blue-600:#1b48c9;
+    --gold:#ffc93c;
+    --coral:#ff6b6b;
+    --mint:#4ecdc4;
+    --cream:#fff8e7;
+    --coffee:#6f4e37;
+    --disp:"Bungee","Arial Black",sans-serif;
+    --body:"Space Grotesk",system-ui,sans-serif;
+    --mono:"Space Mono",ui-monospace,monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{ height:100%; }
+
+  body{
+    font-family:var(--body);
+    background:var(--blue-900);
+    color:var(--cream);
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+  }
+
+  /* ambient starfield-ish dots so the board-blue isn't flat */
+  .stage{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+    background:
+      radial-gradient(1200px 700px at 50% 18%, rgba(27,72,201,.55), transparent 70%),
+      radial-gradient(900px 600px at 82% 88%, rgba(78,205,196,.10), transparent 70%),
+      var(--blue-900);
+  }
+
+  .grain{
+    position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size:26px 26px;
+  }
+
+  #fx{ position:absolute; inset:0; pointer-events:none; z-index:40; }
+
+  .scene{
+    position:absolute; inset:0;
+    display:grid; place-content:center; text-align:center;
+    padding:6vmin;
+    opacity:0; visibility:hidden;
+    transition:opacity .5s ease;
+  }
+  .scene.active{ opacity:1; visibility:visible; }
+
+  /* corner brand — subtle, on every scene via a fixed layer */
+  .brandbar{
+    position:absolute; top:3.4vmin; left:0; right:0; z-index:30;
+    display:flex; justify-content:center; align-items:center; gap:.7em;
+    font-family:var(--body); font-weight:700;
+    letter-spacing:.28em; text-transform:uppercase;
+    font-size:clamp(9px,1.5vmin,15px);
+    color:rgba(255,248,231,.55);
+    opacity:0; transition:opacity .8s ease .3s;
+  }
+  .brandbar.show{ opacity:1; }
+  .brandbar .dot{ width:.5em; height:.5em; border-radius:50%; background:var(--gold); }
+  .brandbar b{ color:var(--gold); font-weight:700; }
+
+  /* ---------- Scene 1: cold open ---------- */
+  .eyebrow{
+    font-weight:700; letter-spacing:.4em; text-transform:uppercase;
+    font-size:clamp(11px,2vmin,18px); color:var(--mint);
+  }
+  .cup{
+    width:clamp(90px,16vmin,150px); height:clamp(72px,13vmin,120px);
+    margin:5vmin auto 0; position:relative;
+  }
+  .cup .body{
+    position:absolute; inset:0 14% 0 0;
+    background:var(--cream); border-radius:12px 12px 20px 20px;
+    box-shadow:inset 0 -10px 0 rgba(0,0,0,.08);
+  }
+  .cup .body::after{
+    content:""; position:absolute; left:12%; right:12%; top:22%; height:26%;
+    background:var(--coffee); border-radius:6px;
+  }
+  .cup .handle{
+    position:absolute; right:0; top:24%; width:26%; height:46%;
+    border:7px solid var(--cream); border-left:none;
+    border-radius:0 40px 40px 0;
+  }
+  .steam{ position:absolute; left:20%; top:-34%; width:60%; height:40%; }
+  .steam span{
+    position:absolute; bottom:0; width:8px; height:100%;
+    background:linear-gradient(to top, rgba(255,255,255,.5), transparent);
+    border-radius:8px; filter:blur(1px); opacity:0;
+    animation:steam 2.4s ease-in-out infinite;
+  }
+  .steam span:nth-child(1){ left:10%; animation-delay:.1s; }
+  .steam span:nth-child(2){ left:46%; animation-delay:.7s; }
+  .steam span:nth-child(3){ left:80%; animation-delay:1.2s; }
+  @keyframes steam{
+    0%{ opacity:0; transform:translateY(10px) scaleX(1); }
+    35%{ opacity:.8; }
+    100%{ opacity:0; transform:translateY(-40px) scaleX(1.6); }
+  }
+  .kick{
+    margin-top:4vmin; font-size:clamp(15px,2.6vmin,24px);
+    color:var(--cream); font-weight:500;
+  }
+  .kick b{ color:var(--gold); }
+
+  .scene.active .pop{ animation:pop .6s cubic-bezier(.2,1.4,.3,1) both; }
+  @keyframes pop{ from{ opacity:0; transform:translateY(18px) scale(.9);} to{ opacity:1; transform:none;} }
+
+  /* ---------- Scene 2: JEOPARDY reveal ---------- */
+  .rh-mini{
+    font-weight:700; letter-spacing:.34em; text-transform:uppercase;
+    font-size:clamp(10px,1.8vmin,16px); color:rgba(255,248,231,.6);
+    margin-bottom:2.4vmin;
+  }
+  .rh-mini b{ color:var(--gold); }
+  .jeopardy{
+    font-family:var(--disp);
+    font-size:clamp(46px,13vmin,150px);
+    line-height:.92; letter-spacing:.01em;
+    color:var(--gold);
+    text-shadow:
+      0 0 0 #000,
+      6px 6px 0 var(--blue-800),
+      12px 12px 0 rgba(0,0,0,.35);
+    transform:skewX(-6deg);
+  }
+  .scene.active .jeopardy{ animation:slam .7s cubic-bezier(.15,1.5,.3,1) both; }
+  @keyframes slam{
+    0%{ opacity:0; transform:skewX(-6deg) scale(.4) translateY(-40px); }
+    70%{ opacity:1; transform:skewX(-6deg) scale(1.06); }
+    100%{ transform:skewX(-6deg) scale(1); }
+  }
+  .tagline{
+    margin-top:3vmin; font-family:var(--body); font-weight:700;
+    font-size:clamp(14px,2.6vmin,26px); color:var(--mint);
+    letter-spacing:.06em;
+  }
+  .tagline .strike{ color:var(--coral); }
+
+  /* ---------- Scene 3: the board ---------- */
+  .board-head{
+    font-family:var(--body); font-weight:700;
+    font-size:clamp(15px,2.8vmin,28px); color:var(--cream);
+    margin-bottom:3vmin;
+  }
+  .board-head b{ color:var(--gold); }
+  .values{
+    display:flex; flex-wrap:wrap; gap:1.6vmin; justify-content:center;
+    max-width:min(920px,90vw);
+  }
+  .val{
+    font-family:var(--mono); font-weight:700;
+    font-size:clamp(20px,5vmin,52px);
+    padding:.5em .7em; border-radius:14px;
+    background:linear-gradient(180deg,var(--blue-600),var(--blue-800));
+    color:var(--gold);
+    border:3px solid rgba(255,201,60,.5);
+    box-shadow:0 8px 0 rgba(0,0,0,.35);
+    opacity:0;
+  }
+  .scene.active .val{ animation:flip .5s cubic-bezier(.2,1.3,.3,1) both; }
+  .scene.active .val:nth-child(1){ animation-delay:.05s; }
+  .scene.active .val:nth-child(2){ animation-delay:.18s; }
+  .scene.active .val:nth-child(3){ animation-delay:.31s; }
+  .scene.active .val:nth-child(4){ animation-delay:.44s; }
+  .scene.active .val:nth-child(5){ animation-delay:.57s; }
+  .scene.active .val:nth-child(6){ animation-delay:.70s; }
+  @keyframes flip{
+    from{ opacity:0; transform:rotateX(-90deg) translateY(-20px); }
+    to{ opacity:1; transform:none; }
+  }
+  .val.twins{ border-color:var(--coral); color:var(--coral); }
+  .wink{
+    margin-top:3.4vmin; font-family:var(--body); font-weight:500;
+    font-size:clamp(13px,2.3vmin,22px); color:rgba(255,248,231,.75);
+  }
+  .wink b{ color:var(--coral); }
+
+  /* ---------- Scene 4: the W hook ---------- */
+  .hook{
+    font-family:var(--body); font-weight:700;
+    font-size:clamp(20px,4.6vmin,46px); line-height:1.25;
+  }
+  .hook .l{ display:block; opacity:0; }
+  .scene.active .hook .l{ animation:rise .5s ease both; }
+  .scene.active .hook .l:nth-child(1){ animation-delay:.1s; }
+  .scene.active .hook .l:nth-child(2){ animation-delay:.5s; }
+  .scene.active .hook .l:nth-child(3){ animation-delay:.9s; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:none;} }
+  .hook .buzz{ color:var(--mint); }
+  .hook .q{ color:var(--gold); }
+  .bigW{
+    display:inline-block; font-family:var(--disp);
+    color:var(--coral); font-size:1.35em; transform:translateY(.08em) rotate(-4deg);
+  }
+  .scene.active .bigW{ animation:wpop .6s cubic-bezier(.2,1.6,.3,1) 1s both; }
+  @keyframes wpop{ from{ transform:translateY(.08em) rotate(-4deg) scale(.3); opacity:0;} to{ transform:translateY(.08em) rotate(-4deg) scale(1); opacity:1;} }
+
+  /* ---------- Scene 5: finale CTA ---------- */
+  .finale .when{
+    font-family:var(--body); font-weight:700; letter-spacing:.3em;
+    text-transform:uppercase; color:var(--mint);
+    font-size:clamp(13px,2.4vmin,22px);
+  }
+  .finale .time{
+    font-family:var(--disp); color:var(--gold);
+    font-size:clamp(40px,12vmin,132px); line-height:1;
+    margin:1.5vmin 0 .6vmin; transform:skewX(-6deg);
+    text-shadow:6px 6px 0 var(--blue-800);
+  }
+  .scene.active .time{ animation:slam .7s cubic-bezier(.15,1.5,.3,1) .2s both; }
+  .finale .sub{
+    font-family:var(--body); font-weight:500;
+    font-size:clamp(14px,2.6vmin,24px); color:var(--cream);
+  }
+  .finale .rh{
+    margin-top:5vmin; font-weight:700; letter-spacing:.34em; text-transform:uppercase;
+    font-size:clamp(11px,1.9vmin,17px); color:rgba(255,248,231,.6);
+  }
+  .finale .rh b{ color:var(--gold); }
+
+  /* replay — small, corner, appears only at the end */
+  .replay{
+    position:absolute; bottom:3.4vmin; right:3.4vmin; z-index:50;
+    font-family:var(--body); font-weight:700; font-size:14px;
+    letter-spacing:.08em; text-transform:uppercase;
+    color:var(--blue-900); background:var(--gold);
+    border:none; border-radius:999px; padding:.7em 1.3em; cursor:pointer;
+    opacity:0; pointer-events:none; transition:opacity .5s ease, transform .1s ease;
+    box-shadow:0 6px 0 rgba(0,0,0,.3);
+  }
+  .replay.show{ opacity:1; pointer-events:auto; }
+  .replay:active{ transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.3); }
+
+  .hint{
+    position:absolute; bottom:3.6vmin; left:3.6vmin; z-index:50;
+    font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+    color:rgba(255,248,231,.35);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001s !important; transition-duration:.001s !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="grain"></div>
+
+    <div class="brandbar" id="brandbar">
+      <span>Rocket Health</span><span class="dot"></span><span>Coffee&nbsp;Friday</span>
+    </div>
+
+    <!-- Scene 1 -->
+    <section class="scene" data-scene="0">
+      <div>
+        <p class="eyebrow pop">Grab your mug…</p>
+        <div class="cup pop">
+          <div class="steam"><span></span><span></span><span></span></div>
+          <div class="body"></div>
+          <div class="handle"></div>
+        </div>
+        <p class="kick pop">It's <b>Coffee&nbsp;Friday</b>, and this week the mugs mean business.</p>
+      </div>
+    </section>
+
+    <!-- Scene 2 -->
+    <section class="scene" data-scene="1">
+      <div>
+        <p class="rh-mini"><b>Rocket Health</b> presents</p>
+        <h1 class="jeopardy">JEOPARDY!</h1>
+        <p class="tagline">Answers are easy. <span class="strike">Questions</span> are the hard part.</p>
+      </div>
+    </section>
+
+    <!-- Scene 3 -->
+    <section class="scene" data-scene="2">
+      <div>
+        <p class="board-head">Five categories. <b>Gloriously random</b> point values.</p>
+        <div class="values">
+          <span class="val">14</span>
+          <span class="val">56</span>
+          <span class="val">132</span>
+          <span class="val">241</span>
+          <span class="val twins">357</span>
+          <span class="val twins">358</span>
+        </div>
+        <p class="wink">Yes — <b>357 and 358</b>. We don't make the rules. (We do, actually.)</p>
+      </div>
+    </section>
+
+    <!-- Scene 4 -->
+    <section class="scene" data-scene="3">
+      <div class="hook">
+        <span class="l"><span class="buzz">Pick your category.</span></span>
+        <span class="l">Answer in the form of a <span class="q">question.</span></span>
+        <span class="l">Ring in first and <span class="q">earn the points.</span></span>
+      </div>
+    </section>
+
+    <!-- Scene 5 -->
+    <section class="scene finale" data-scene="4">
+      <div>
+        <p class="when">This Friday</p>
+        <p class="time">STARTS&nbsp;AT&nbsp;6</p>
+        <p class="sub">Bring your trivia. Leave with the bragging rights.</p>
+        <p class="rh"><b>Rocket Health</b> · Coffee Friday</p>
+      </div>
+    </section>
+
+    <canvas id="fx"></canvas>
+    <button class="replay" id="replay">↻ Replay</button>
+    <span class="hint" id="hint">Auto-playing… press R to replay</span>
+  </div>
+
+<script>
+  const scenes  = [...document.querySelectorAll('.scene')];
+  const brand   = document.getElementById('brandbar');
+  const replay  = document.getElementById('replay');
+  const hint    = document.getElementById('hint');
+
+  // scene start times (ms)
+  const starts = [0, 3200, 7200, 11400, 15000];
+  const END    = 20000;
+  let timers = [];
+
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+  function activate(i){
+    scenes.forEach((s, j) => s.classList.toggle('active', j === i));
+    if (i === 3) burst({count:70, spread:70});          // W hook
+    if (i === 4) { burst({count:140, spread:120}); setTimeout(()=>burst({count:110, spread:120}), 700); }
+  }
+
+  function play(){
+    clearTimers();
+    replay.classList.remove('show');
+    hint.style.opacity = 1;
+    scenes.forEach(s => s.classList.remove('active'));
+    brand.classList.add('show');
+
+    starts.forEach((t, i) => timers.push(setTimeout(() => activate(i), t)));
+    timers.push(setTimeout(() => {
+      replay.classList.add('show');
+      hint.style.opacity = 0;
+    }, END));
+  }
+
+  replay.addEventListener('click', play);
+  document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'r') play(); });
+
+  /* ---------- lightweight self-contained confetti ---------- */
+  const cv = document.getElementById('fx');
+  const ctx = cv.getContext('2d');
+  let W, H, parts = [];
+  const COLORS = ['#ffc93c','#ff6b6b','#4ecdc4','#fff8e7','#1b48c9'];
+
+  function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+
+  function burst({count=100, spread=90} = {}){
+    const cx = W/2, cy = H*0.42;
+    for (let i=0;i<count;i++){
+      const ang = (-90 + (Math.random()*spread - spread/2)) * Math.PI/180;
+      const sp  = 7 + Math.random()*9;
+      parts.push({
+        x:cx, y:cy,
+        vx:Math.cos(ang)*sp*(Math.random()<.5?1:1.1),
+        vy:Math.sin(ang)*sp - Math.random()*4,
+        g:0.22 + Math.random()*0.12,
+        s:6 + Math.random()*7,
+        rot:Math.random()*Math.PI, vr:(Math.random()-.5)*.4,
+        c:COLORS[(Math.random()*COLORS.length)|0],
+        life:1
+      });
+    }
+    if (!raf) loop();
+  }
+
+  let raf = null;
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 0.008;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0,p.life);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+      ctx.restore();
+    });
+    parts = parts.filter(p => p.life > 0 && p.y < H + 40);
+    if (parts.length){ raf = requestAnimationFrame(loop); }
+    else { ctx.clearRect(0,0,W,H); raf = null; }
+  }
+
+  // go
+  play();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "categories": [
+    {
+      "name": "Coffee Culture",
+      "clues": [
+        { "value": 14,  "clue": "This dark, roasted-bean beverage is the whole reason we gather for 'Coffee Friday'.", "answer": "What is coffee?", "used": false },
+        { "value": 56,  "clue": "An espresso shot lightly 'stained' with a dab of steamed milk carries this Italian name.", "answer": "What is a macchiato?", "used": false },
+        { "value": 132, "clue": "Home to the legend of Kaldi and his dancing goats, this country is often called the birthplace of coffee.", "answer": "What is Ethiopia?", "used": false },
+        { "value": 241, "clue": "This velvety espresso-and-microfoam drink is widely credited to cafes in Australia and New Zealand in the 1980s.", "answer": "What is the flat white?", "used": false },
+        { "value": 357, "clue": "With the formula C8H10N4O2, this stimulant is the real reason your morning cup wakes you up.", "answer": "What is caffeine?", "used": false },
+        { "value": 358, "clue": "The pricey 'Kopi Luwak' coffee is famously pre-processed inside the digestive tract of this cat-like animal.", "answer": "What is the civet?", "used": false }
+      ]
+    },
+    {
+      "name": "World Capitals",
+      "clues": [
+        { "value": 14,  "clue": "This 'City of Light' on the Seine is the capital of France.", "answer": "What is Paris?", "used": false },
+        { "value": 56,  "clue": "Formerly known as Edo, this metropolis is the capital of Japan.", "answer": "What is Tokyo?", "used": false },
+        { "value": 132, "clue": "Canada's capital sits on the river that shares its name, across from Gatineau, Quebec.", "answer": "What is Ottawa?", "used": false },
+        { "value": 241, "clue": "This purpose-built city — not Sydney or Melbourne — is the capital of Australia.", "answer": "What is Canberra?", "used": false },
+        { "value": 357, "clue": "Kazakhstan's capital spent several years renamed 'Nur-Sultan' before reverting to this name in 2022.", "answer": "What is Astana?", "used": false },
+        { "value": 358, "clue": "One of South Africa's three capitals, this city is the seat of the executive branch.", "answer": "What is Pretoria?", "used": false }
+      ]
+    },
+    {
+      "name": "Tech & Gadgets",
+      "clues": [
+        { "value": 14,  "clue": "This fruit-named company makes the iPhone, iPad, and Mac.", "answer": "What is Apple?", "used": false },
+        { "value": 56,  "clue": "In a web address, the letters 'www' stand for the World Wide this.", "answer": "What is the Web?", "used": false },
+        { "value": 132, "clue": "Named after a British comedy troupe, this language famously uses indentation to define code blocks.", "answer": "What is Python?", "used": false },
+        { "value": 241, "clue": "Launched in 2009 by the pseudonymous Satoshi Nakamoto, this was the first decentralized cryptocurrency.", "answer": "What is Bitcoin?", "used": false },
+        { "value": 357, "clue": "Often called the 'brain' of a computer, this three-letter acronym is short for Central Processing Unit.", "answer": "What is the CPU?", "used": false },
+        { "value": 358, "clue": "Along with Vint Cerf, this engineer co-designed TCP/IP and is called a 'father of the internet'.", "answer": "Who is Bob Kahn?", "used": false }
+      ]
+    },
+    {
+      "name": "Screen Time",
+      "clues": [
+        { "value": 14,  "clue": "This 1997 James Cameron epic about a doomed ocean liner tied a record with 11 Academy Awards.", "answer": "What is Titanic?", "used": false },
+        { "value": 56,  "clue": "Regional manager Michael Scott bumbles through this US mockumentary sitcom set at a paper company.", "answer": "What is The Office?", "used": false },
+        { "value": 132, "clue": "This small, green, syntax-inverting Jedi Master trained Luke Skywalker on Dagobah.", "answer": "Who is Yoda?", "used": false },
+        { "value": 241, "clue": "This streaming giant's first true original series was 2013's 'House of Cards'.", "answer": "What is Netflix?", "used": false },
+        { "value": 357, "clue": "This 1994 film gave us the line, 'Life is like a box of chocolates.'", "answer": "What is Forrest Gump?", "used": false },
+        { "value": 358, "clue": "This director helmed 'Inception', 'Interstellar', and 2023's 'Oppenheimer'.", "answer": "Who is Christopher Nolan?", "used": false }
+      ]
+    },
+    {
+      "name": "Around the Office",
+      "clues": [
+        { "value": 14,  "clue": "You send one of these electronic messages when you 'CC' a colleague.", "answer": "What is an email?", "used": false },
+        { "value": 56,  "clue": "These colorful little 3M sticky notes are a desk-and-monitor staple everywhere.", "answer": "What are Post-it notes?", "used": false },
+        { "value": 132, "clue": "During the pandemic this video-call platform's name became a verb for 'let's meet online'.", "answer": "What is Zoom?", "used": false },
+        { "value": 241, "clue": "This keyboard shortcut — Ctrl+Z or Cmd+Z — is the ultimate lifesaver after a mistake.", "answer": "What is Undo?", "used": false },
+        { "value": 357, "clue": "This short daily 'stand-up' meeting in agile teams borrows its name from a rugby restart.", "answer": "What is a scrum?", "used": false },
+        { "value": 358, "clue": "This two-word phrase describes the state of having zero unread messages in your inbox.", "answer": "What is inbox zero?", "used": false }
+      ]
+    }
+  ],
+  "players": []
+}

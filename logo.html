@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>D&D Alignment — Coffee Friday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Archivo:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:#ffffff;
+    display:grid; place-items:center;
+    font-family:"Nunito",system-ui,sans-serif;
+    color:#141414;
+  }
+
+  .stage{
+    width:min(96vmin,980px);
+    height:min(96vmin,980px);
+    padding:2.4vmin;
+    display:flex; flex-direction:column;
+  }
+
+  /* ---- title bar ---- */
+  .titlebar{
+    display:flex; align-items:center; gap:1.4vmin;
+    margin-bottom:1.8vmin;
+  }
+  .titlebar .mark{
+    width:5vmin; height:4vmin; flex:0 0 auto;
+  }
+  .titlebar h1{
+    font-family:"Archivo",sans-serif; font-weight:800;
+    font-size:clamp(15px,2.7vmin,27px);
+    letter-spacing:.01em; text-transform:uppercase; color:#111;
+  }
+
+  /* ---- grid ---- */
+  .chart{
+    flex:1;
+    display:grid;
+    grid-template-columns:6.5vmin 1fr 1fr 1fr;
+    grid-template-rows:8vmin 1fr 1fr 1fr;
+    gap:1vmin;
+    position:relative;
+  }
+
+  .colhead, .rowhead{
+    display:grid; place-content:center;
+    font-weight:600; color:#3a3a3a;
+    font-size:clamp(20px,4.4vmin,46px);
+  }
+  .rowhead{ writing-mode:vertical-rl; transform:rotate(180deg); }
+
+  /* blue glow behind the 3x3 block, brightest at True Neutral (center) */
+  .glow{
+    grid-column:2 / 5; grid-row:2 / 5;
+    background:radial-gradient(circle at 50% 50%,
+      #2f6fe6 0%,
+      #5f97ef 10%,
+      #a7c6f6 26%,
+      #d7e5fb 44%,
+      #ffffff 66%);
+    z-index:0;
+  }
+
+  .cell{
+    z-index:1;
+    border:0.55vmin solid #111;
+    display:grid; place-content:center; text-align:center;
+    padding:1vmin;
+  }
+  .cell .lbl{
+    font-weight:700; line-height:1.05; color:#171717;
+    font-size:clamp(18px,4vmin,42px);
+  }
+
+  /* position cells explicitly */
+  .c-lg{ grid-column:2; grid-row:2; }
+  .c-ln{ grid-column:3; grid-row:2; }
+  .c-le{ grid-column:4; grid-row:2; }
+  .c-ng{ grid-column:2; grid-row:3; }
+  .c-tn{ grid-column:3; grid-row:3; }
+  .c-ne{ grid-column:4; grid-row:3; }
+  .c-cg{ grid-column:2; grid-row:4; }
+  .c-cn{ grid-column:3; grid-row:4; }
+  .c-ce{ grid-column:4; grid-row:4; }
+
+  .h-good{ grid-column:2; grid-row:1; }
+  .h-neu { grid-column:3; grid-row:1; }
+  .h-evil{ grid-column:4; grid-row:1; }
+  .r-law { grid-column:1; grid-row:2; }
+  .r-neu { grid-column:1; grid-row:3; }
+  .r-cha { grid-column:1; grid-row:4; }
+
+  /* ---- Coffee Friday logo cell (Lawful Evil) ---- */
+  .c-le{ background:rgba(255,255,255,.35); }
+  .logo{ display:flex; flex-direction:column; align-items:center; gap:1vmin; }
+  .logo svg{ width:min(16vmin,150px); height:auto; display:block; }
+  .logo .word{
+    font-family:"Archivo",sans-serif; font-weight:800;
+    text-transform:uppercase; letter-spacing:.12em;
+    line-height:1; text-align:center; color:#171717;
+    font-size:clamp(13px,2.5vmin,24px);
+  }
+  .logo .word .fri{ color:#c08a1e; }
+  .logo .tag{
+    font-family:"Nunito",sans-serif; font-weight:700;
+    font-size:clamp(9px,1.5vmin,14px); letter-spacing:.18em;
+    text-transform:uppercase; color:#8a8a8a;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="titlebar">
+      <!-- small coffee mark echoing the template's corner logo -->
+      <svg class="mark" viewBox="0 0 60 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="6" y="14" width="34" height="28" rx="6" fill="#6f4e37"/>
+        <rect x="12" y="21" width="22" height="6" rx="3" fill="#3f2c20"/>
+        <path d="M40 20 h7 a8 8 0 0 1 0 16 h-7" fill="none" stroke="#6f4e37" stroke-width="5"/>
+        <path d="M16 4 q4 4 0 8" stroke="#ffc93c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M24 2 q4 5 0 10" stroke="#ffc93c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1>Dungeons &amp; Dragons (D&amp;D) Character Alignment Chart</h1>
+    </div>
+
+    <div class="chart">
+      <div class="glow"></div>
+
+      <!-- column headers -->
+      <div class="colhead h-good">Good</div>
+      <div class="colhead h-neu">Neutral</div>
+      <div class="colhead h-evil">Evil</div>
+
+      <!-- row headers -->
+      <div class="rowhead r-law">Lawful</div>
+      <div class="rowhead r-neu">Neutral</div>
+      <div class="rowhead r-cha">Chaotic</div>
+
+      <!-- cells -->
+      <div class="cell c-lg"><div class="lbl">Lawful<br>Good</div></div>
+      <div class="cell c-ln"><div class="lbl">Lawful<br>Neutral</div></div>
+
+      <!-- Lawful Evil = Coffee Friday -->
+      <div class="cell c-le">
+        <div class="logo">
+          <svg viewBox="0 0 120 118" xmlns="http://www.w3.org/2000/svg" aria-label="Coffee Friday">
+            <!-- steam -->
+            <path d="M40 8 q7 8 0 18 q-7 8 0 18" fill="none" stroke="#c9a24a" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 4 q7 9 0 20 q-7 9 0 20" fill="none" stroke="#e0b95c" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M80 8 q7 8 0 18 q-7 8 0 18" fill="none" stroke="#c9a24a" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- saucer -->
+            <ellipse cx="60" cy="110" rx="46" ry="7" fill="#3f2c20"/>
+            <!-- cup body -->
+            <path d="M22 56 h76 v18 a30 30 0 0 1 -30 30 h-16 a30 30 0 0 1 -30 -30 z" fill="#6f4e37"/>
+            <!-- coffee surface -->
+            <ellipse cx="60" cy="57" rx="38" ry="9" fill="#2f2016"/>
+            <ellipse cx="60" cy="55" rx="30" ry="6" fill="#8a5a3c"/>
+            <!-- handle -->
+            <path d="M98 62 h9 a15 15 0 0 1 0 30 h-9" fill="none" stroke="#6f4e37" stroke-width="9"/>
+            <!-- gold rim -->
+            <rect x="20" y="52" width="80" height="6" rx="3" fill="#ffc93c"/>
+          </svg>
+          <div class="word">Coffee<br><span class="fri">Friday</span></div>
+          <div class="tag">Lawful Evil</div>
+        </div>
+      </div>
+
+      <div class="cell c-ng"><div class="lbl">Neutral<br>Good</div></div>
+      <div class="cell c-tn"><div class="lbl">True<br>Neutral</div></div>
+      <div class="cell c-ne"><div class="lbl">Neutral<br>Evil</div></div>
+      <div class="cell c-cg"><div class="lbl">Chaotic<br>Good</div></div>
+      <div class="cell c-cn"><div class="lbl">Chaotic<br>Neutral</div></div>
+      <div class="cell c-ce"><div class="lbl">Chaotic<br>Evil</div></div>
+    </div>
+  </div>
+</body>
+</html>
